@@ -1,72 +1,62 @@
 # Marketing Judge Agent
 
-Pricing decision support prototype. The current deterministic unit economics and stress testing
-engines are under `engines/`; the Streamlit interface starts at `ui/app.py`.
+Marketing Judge Agent helps direct-to-consumer teams choose a launch price, a primary cart, and a safe discount limit. It combines market analysis and offer proposals from a language model with financial checks calculated in Python.
 
-## Requirements
+## What you get
 
-- Python 3.12
-- `uv` (recommended) or Python's built-in `venv` and `pip`
+- **Hero price** with a pricing ending and a customer-facing comparison.
+- **Primary cart** with the bundle price and quantity, free-shipping threshold, and installment guidance. The app flags when paid acquisition needs a bundle as the default checkout.
+- **Launch rules** with the recommended pricing tactic and maximum discount.
+- **Recovery steps** when the proposed offers fail the launch checks.
 
-## Setup
+## Run locally
 
-Create an isolated environment and install the project dependencies:
-
-```bash
-uv venv --python 3.12
-uv pip sync --require-hashes requirements.lock.txt
-```
-
-For a pip-only setup, use the existing requirements workflow:
+Install the locked dependencies with Python 3.12 and start Streamlit from the repository root.
 
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --require-hashes -r requirements.lock.txt
+.venv/bin/python -m pip install --require-hashes -r requirements.lock.txt
+.venv/bin/streamlit run ui/app.py
 ```
 
-The lock file is generated from `requirements.txt` with `uv pip compile`. Refresh it after changing
-dependencies with:
+Load a coffee, skincare, or high-ticket durable preset from the sidebar, or enter your own costs and three to five direct competitor prices. Select **Analyze Pricing** to run the pipeline.
 
-```bash
-uv pip compile --generate-hashes requirements.txt -o requirements.lock.txt
-```
+### Model configuration
+
+Submitting an analysis requires a running OpenAI-compatible endpoint that supports structured responses. The default configuration targets local Ollama. Set these shell environment variables before starting Streamlit to use a different endpoint or model.
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `LLM_BASE_URL` | API base URL | `http://localhost:11434/v1` |
+| `LLM_MODEL` | Model name served by the endpoint | `qwen2.5:7b` |
+| `LLM_API_KEY` | API key or local placeholder | `ollama` |
+
+Keep API credentials out of version control.
+
+## How pricing decisions are made
+
+1. The economics engine calculates the minimum price and identifies when a single-unit cart loses money.
+2. The market analyst summarizes direct competitor prices and proposes price bands to test. The bands are hypotheses based on the supplied listings.
+3. The offer architect proposes two or three offers. Candidates that clear the hard economics checks are stress-tested under base, promotion, and higher acquisition-cost scenarios.
+4. The judge reviews eligible offers and applies the discount ceiling. It can request up to two revisions. An approved offer becomes the founder report. If no offer clears the launch checks, the app returns recovery steps.
 
 ## Tests and lint
 
 ```bash
-.venv/bin/pytest
+RUN_LIVE_LLM=0 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 ```
 
-## Launch the app
+The default suite uses mocked inference and covers the pricing engines, offer eligibility, retry and recovery behavior, report formatting, and Streamlit. GitHub Actions runs pytest and Ruff on Python 3.12. With a provider configured, run the live smoke test using `RUN_LIVE_LLM=1 .venv/bin/python -m pytest -m live_llm`.
 
-```bash
-.venv/bin/streamlit run ui/app.py
-```
+## Repository guide
 
-The sidebar can load the three shared sample presets or accept custom product inputs.
+| Path | Responsibility |
+| --- | --- |
+| [`engines/`](engines/) | Unit economics and per-offer stress tests |
+| [`agents/`](agents/) and [`prompts/`](prompts/) | Structured inference and agent instructions |
+| [`orchestrator.py`](orchestrator.py) and [`schemas.py`](schemas.py) | Pipeline control and shared data contracts |
+| [`ui/`](ui/) | Streamlit form, decision cards, and detailed report |
+| [`tests/`](tests/) | Unit, integration, and optional live-provider tests |
 
-## Configuration
-
-The LLM-backed stages use `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL`. Ordinary
-tests block client creation. A test must also carry the `live_llm` marker and `RUN_LIVE_LLM=1` must be
-set to allow a provider call. No API credentials are needed to run the mocked test suite. Do not
-commit `.env` files or credentials.
-
-## CI
-
-GitHub Actions runs pytest and Ruff on Python 3.12. The workflow has read-only repository token
-permissions and pins each action to an immutable commit SHA.
-
-## Current verification
-
-The full suite passed with networking disabled (99 passed, 1 opt-in live-provider test skipped).
-Ruff and `git diff --check` passed. Streamlit startup and the three pricing archetypes were verified
-with mocked inference.
-
-## Project docs
-
-- [Architecture and integration boundaries](docs/architecture.md)
-- [Person 2 implementation contract](docs/person-2.md)
-- [Environment and CI handoff](.codex/context/handoffs/environment.md)
+See the [architecture notes](docs/architecture.md) for stage boundaries and the [environment handoff](.codex/context/handoffs/environment.md) for dependency lock maintenance.
