@@ -1,8 +1,6 @@
-"""Pytest fixtures for Member 1 deterministic engine tests.
+"""Shared pytest fixtures and live-LLM guard for deterministic test runs."""
 
-Note: Member 3's legacy fixtures remain untouched in ``tests/confest.py``.
-"""
-
+import os
 from typing import Callable
 
 import pytest
@@ -18,6 +16,22 @@ from schemas import (
     UnitEconomicsResult,
     ValueDriver,
 )
+
+pytest_plugins = ["tests.confest"]
+
+
+@pytest.fixture(autouse=True)
+def reject_unexpected_live_llm_calls(
+    monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest
+) -> None:
+    """Block real provider calls in ordinary tests unless explicitly opted in."""
+    if os.getenv("RUN_LIVE_LLM") == "1" and request.node.get_closest_marker("live_llm"):
+        return
+
+    def fail_live_call(*args: object, **kwargs: object) -> None:
+        pytest.fail("Live LLM calls are disabled; set RUN_LIVE_LLM=1 for an explicit smoke test.")
+
+    monkeypatch.setattr("agents.llm_client.get_llm_client", fail_live_call)
 
 
 # ==============================================================================

@@ -3,47 +3,52 @@ from schemas import FinalDeliverable
 
 
 def render_report_view(deliverable: FinalDeliverable) -> None:
-    """Renders the Detailed Supporting Report underneath the 3 Final Decisions (FR-14)."""
-    st.divider()
+    """Render launch detail and any benchmark disclosures below the decision cards."""
+    if deliverable.is_viable:
+        st.divider()
+        _render_launch_report(deliverable)
 
-    # Single-Unit Trap Warning Callout (only shown if applicable)
+    if deliverable.assumed_benchmarks_disclosure:
+        with st.expander("Assumed Industry Benchmarks (Zero-Telemetry Defaults)", expanded=False):
+            for note in deliverable.assumed_benchmarks_disclosure:
+                st.text(f"• {note}")
+
+
+def _render_launch_report(deliverable: FinalDeliverable) -> None:
     if deliverable.single_unit_warning_callout:
-        st.warning(f"**Bundle-First Merchandising Alert:** {deliverable.single_unit_warning_callout}")
+        st.warning("Bundle-First Merchandising Alert")
+        st.text(deliverable.single_unit_warning_callout)
 
     # Executive Summary
     st.subheader("Executive Pricing Strategy")
-    st.write(deliverable.executive_summary)
+    st.text(deliverable.executive_summary)
 
     # Two-Column Strategic Breakdown: Unit Economics Health + Competitor Positioning
     col1, col2 = st.columns(2)
     with col1:
-        st.markdown("#### Unit Economics & Margin Health")
-        st.info(deliverable.unit_economics_health_summary)
+        st.subheader("Unit Economics & Margin Health")
+        st.text(deliverable.unit_economics_health_summary)
 
     with col2:
-        st.markdown("#### Competitive & Category Positioning")
-        st.info(deliverable.competitor_positioning_summary)
+        st.subheader("Competitive & Category Positioning")
+        st.text(deliverable.competitor_positioning_summary)
 
     # 3-Scenario Sensitivity Stress-Test Matrix
-    st.markdown("#### 3-Scenario Sensitivity Stress-Test")
-    matrix_rows = [
-        {
-            "Scenario": row.scenario_label,
-            "Net Profit / Order": row.net_profit_formatted,
-            "Net Margin": row.net_margin_formatted,
-            "Status": f"✅ {row.status_badge}" if row.status_badge == "PASS" else f"❌ {row.status_badge}",
-        }
-        for row in deliverable.stress_test_matrix
-    ]
-    st.table(matrix_rows)
+    if deliverable.stress_test_matrix:
+        st.subheader("3-Scenario Sensitivity Stress-Test")
+        matrix_rows = [
+            {
+                "Scenario": row.scenario_label,
+                "Net Profit / Order": row.net_profit_formatted,
+                "Net Margin": row.net_margin_formatted,
+                "Status": f"✅ {row.status_badge}" if row.status_badge == "PASS" else f"❌ {row.status_badge}",
+            }
+            for row in deliverable.stress_test_matrix
+        ]
+        st.table(matrix_rows)
 
     # Psychological & Merchandising Checklist
-    st.markdown("#### Launch Merchandising & Conversion Checklist")
-    for item in deliverable.merchandising_checklist:
-        st.markdown(f"- [ ] {item}")
-
-    # Zero-Telemetry Assumed Benchmarks Disclosure (FR-03)
-    if deliverable.assumed_benchmarks_disclosure:
-        with st.expander("Assumed Industry Benchmarks (Zero-Telemetry Defaults)", expanded=False):
-            for note in deliverable.assumed_benchmarks_disclosure:
-                st.caption(f"• {note}")
+    if deliverable.merchandising_checklist:
+        st.subheader("Launch Merchandising & Conversion Checklist")
+        for item in deliverable.merchandising_checklist:
+            st.text(f"☐ {item}")

@@ -1,0 +1,17 @@
+{
+  "is_viable": false,
+  "executive_summary": "Current costs and acquisition assumptions do not support a profitable offer.",
+  "unit_economics_health_summary": "Reduce product or acquisition costs before launch.",
+  "competitor_positioning_summary": "Revisit positioning after the cost structure changes.",
+  "stress_test_matrix": [],
+  "merchandising_checklist": [],
+  "assumed_benchmarks_disclosure": [],
+  "no_viable_offer": {
+    "no_profitable_price_possible": true,
+    "headline_message": "No tested offer remains profitable under current assumptions.",
+    "minimal_adjustment_required": "Lower landed costs or acquisition cost, then rerun pricing.",
+    "required_cogs_reduction_pct": null,
+    "required_cac_reduction_pct": null,
+    "actionable_next_steps": ["Request a supplier quote", "Reassess acquisition channel costs"]
+  }
+}

@@ -1,32 +1,73 @@
+"""Shared synthetic archetype fixtures using the canonical root schemas."""
+
+from statistics import median
+
 import pytest
+
+from engines.stress_test import run_stress_test
+from engines.unit_economics import compute_unit_economics
 from schemas import (
     CandidateOffer,
     CompetitorItem,
-    Decision1HeroPrice,
-    Decision2PrimaryBundle,
-    Decision3LaunchRulebook,
-    FinalDeliverable,
-    JudgeDecision,
+    DeterministicCompetitorStats,
     MarketAnalysisOutput,
     MarketTier,
     OfferArchitectOutput,
-    OfferStressTestReport,
+    PriceEndingStyle,
     PricingInput,
     ProductCategory,
     PurchaseFrequency,
-    ScenarioName,
-    ScenarioResult,
-    StressTestTableRow,
     UnitEconomicsResult,
     ValueDriver,
     VanWestendorpBands,
 )
 
 
-# ==============================================================================
-# ARCHETYPE 1: TRAPPED CONSUMABLE (Nile Roast Cold Brew)
-# Low unit price vs. shipping + CAC -> triggers single_unit_trap = True
-# ==============================================================================
+def _make_market(inp: PricingInput, econ: UnitEconomicsResult) -> MarketAnalysisOutput:
+    prices = sorted(item.price for item in inp.direct_competitors)
+    competitor_median = median(prices)
+    floor = econ.survival_floor_price
+    bands = VanWestendorpBands(
+        vw_too_cheap=round(max(floor + 0.01, competitor_median * 0.95), 2),
+        vw_bargain=round(max(floor + 1.00, competitor_median), 2),
+        vw_getting_expensive=round(max(floor + 2.00, competitor_median * 1.15), 2),
+        vw_too_expensive=round(max(floor + 3.00, competitor_median * 1.35), 2),
+    )
+    return MarketAnalysisOutput(
+        recommended_tier=MarketTier.MID_TIER,
+        competitor_stats=DeterministicCompetitorStats(
+            direct_competitor_price_min=prices[0],
+            direct_competitor_price_median=competitor_median,
+            direct_competitor_price_max=prices[-1],
+        ),
+        in_middle_dead_zone=False,
+        dead_zone_reasoning="The test fixture supplies direct comparison prices and a floor for contract testing.",
+        van_westendorp=bands,
+        strategic_positioning_notes="Synthetic heuristic price hypotheses for offline tests.",
+    )
+
+
+def _make_offer(
+    offer_id: str,
+    hero_price: float,
+    bundle_units: int,
+    bundle_price: float,
+    *,
+    ending: PriceEndingStyle = PriceEndingStyle.CHARM_99,
+) -> CandidateOffer:
+    return CandidateOffer(
+        offer_id=offer_id,
+        hero_unit_price=hero_price,
+        ending_style=ending,
+        per_use_framing="Use the supplied pack count as the comparison basis.",
+        bundle_name=f"{bundle_units}-Unit Test Bundle",
+        bundle_units=bundle_units,
+        bundle_price=bundle_price,
+        free_shipping_threshold=bundle_price,
+        enable_bnpl=False,
+        merchandising_rationale="Synthetic offer used to exercise deterministic contract checks.",
+    )
+
 
 @pytest.fixture
 def trapped_consumable_input() -> PricingInput:
@@ -38,56 +79,30 @@ def trapped_consumable_input() -> PricingInput:
         units_per_pack_default=1,
         landed_cogs_per_unit=4.50,
         fulfillment_shipping_per_order=6.00,
-        expected_return_rate=0.03,
+        expected_return_rate_pct=3.0,
         estimated_cac=14.00,
-        future_wholesale_margin_buffer=0.35,
-        planned_promo_discount_buffer=0.15,
-        competitors=[
-            CompetitorItem(name="Wand Bear Cold Brew", price=16.99, is_direct_competitor=True),
-            CompetitorItem(name="Chameleon Concentrate", price=14.50, is_direct_competitor=True),
-            CompetitorItem(name="Blue Bottle Carton", price=19.00, is_direct_competitor=True),
+        future_wholesale_margin_buffer_pct=35.0,
+        planned_promo_discount_buffer_pct=15.0,
+        direct_competitors=[
+            CompetitorItem(name="Wand Bear Cold Brew", price=16.99),
+            CompetitorItem(name="Chameleon Concentrate", price=14.50),
+            CompetitorItem(name="Blue Bottle Carton", price=19.00),
         ],
     )
 
 
 @pytest.fixture
-def trapped_consumable_unit_econ() -> UnitEconomicsResult:
-    return UnitEconomicsResult(
-        applied_return_rate=0.03,
-        applied_cac=14.00,
-        assumed_defaults_notes=[],
-        payment_gateway_fee_rate=0.029,
-        survival_floor_price=16.50,
-        target_retail_price_with_wholesale=25.38,
-        single_unit_contribution_at_floor=-9.30,
-        single_unit_trap=True,
-        minimum_viable_cart_aov=34.00,
-        recommended_min_bundle_units=3,
-    )
+def trapped_consumable_unit_econ(trapped_consumable_input: PricingInput) -> UnitEconomicsResult:
+    return compute_unit_economics(trapped_consumable_input)
 
 
 @pytest.fixture
-def trapped_consumable_market() -> MarketAnalysisOutput:
-    return MarketAnalysisOutput(
-        recommended_tier=MarketTier.MID_TIER,
-        competitor_price_min=14.50,
-        competitor_price_median=16.99,
-        competitor_price_max=19.00,
-        in_middle_dead_zone=False,
-        dead_zone_reasoning="Single-unit price aligns with specialty concentrate band; multi-pack unlocks AOV.",
-        van_westendorp=VanWestendorpBands(
-            vw_too_cheap=16.51,
-            vw_bargain=17.99,
-            vw_getting_expensive=21.00,
-            vw_too_expensive=24.00,
-        ),
-        strategic_positioning_notes="Anchor on per-cup cafe savings ($1.12/serving) via 3-pack Starter Bundle.",
-    )
+def trapped_consumable_market(
+    trapped_consumable_input: PricingInput,
+    trapped_consumable_unit_econ: UnitEconomicsResult,
+) -> MarketAnalysisOutput:
+    return _make_market(trapped_consumable_input, trapped_consumable_unit_econ)
 
-
-# ==============================================================================
-# ARCHETYPE 2: MID-TIER SKINCARE (Zero-Telemetry Fallback Test)
-# ==============================================================================
 
 @pytest.fixture
 def mid_tier_skincare_input() -> PricingInput:
@@ -99,40 +114,23 @@ def mid_tier_skincare_input() -> PricingInput:
         units_per_pack_default=1,
         landed_cogs_per_unit=6.20,
         fulfillment_shipping_per_order=5.00,
-        expected_return_rate=None,  # Zero-telemetry fallback
-        estimated_cac=None,          # Zero-telemetry fallback
-        future_wholesale_margin_buffer=0.40,
-        planned_promo_discount_buffer=0.15,
-        competitors=[
-            CompetitorItem(name="Glow Recipe Dew Drops", price=35.00, is_direct_competitor=True),
-            CompetitorItem(name="Paula's Choice 10% Niacinamide", price=44.00, is_direct_competitor=True),
-            CompetitorItem(name="The Ordinary Niacinamide", price=10.80, is_direct_competitor=False),
+        expected_return_rate_pct=None,
+        estimated_cac=None,
+        future_wholesale_margin_buffer_pct=40.0,
+        planned_promo_discount_buffer_pct=15.0,
+        direct_competitors=[
+            CompetitorItem(name="Glow Recipe Dew Drops", price=35.00),
+            CompetitorItem(name="Paula's Choice 10% Niacinamide", price=44.00),
+            CompetitorItem(name="Mid-Tier Barrier Serum", price=58.00),
         ],
+        substitute_alternatives=[CompetitorItem(name="The Ordinary Niacinamide", price=10.80)],
     )
 
 
 @pytest.fixture
-def mid_tier_skincare_unit_econ() -> UnitEconomicsResult:
-    return UnitEconomicsResult(
-        applied_return_rate=0.08,
-        applied_cac=18.00,
-        assumed_defaults_notes=[
-            "Applied category benchmark return rate of 8.0% for Skincare.",
-            "Applied category benchmark blended CAC of $18.00 for Skincare.",
-        ],
-        payment_gateway_fee_rate=0.029,
-        survival_floor_price=32.50,
-        target_retail_price_with_wholesale=54.17,
-        single_unit_contribution_at_floor=0.45,
-        single_unit_trap=False,
-        minimum_viable_cart_aov=32.50,
-        recommended_min_bundle_units=1,
-    )
+def mid_tier_skincare_unit_econ(mid_tier_skincare_input: PricingInput) -> UnitEconomicsResult:
+    return compute_unit_economics(mid_tier_skincare_input)
 
-
-# ==============================================================================
-# ARCHETYPE 3: HIGH-TICKET DURABLE (BNPL Eligible > $75)
-# ==============================================================================
 
 @pytest.fixture
 def high_ticket_durable_input() -> PricingInput:
@@ -144,147 +142,65 @@ def high_ticket_durable_input() -> PricingInput:
         units_per_pack_default=1,
         landed_cogs_per_unit=34.00,
         fulfillment_shipping_per_order=14.00,
-        expected_return_rate=0.05,
+        expected_return_rate_pct=5.0,
         estimated_cac=38.00,
-        future_wholesale_margin_buffer=0.35,
-        planned_promo_discount_buffer=0.15,
-        competitors=[
-            CompetitorItem(name="Lodge Enameled Dutch Oven", price=99.95, is_direct_competitor=True),
-            CompetitorItem(name="Misen Dutch Oven", price=165.00, is_direct_competitor=True),
-            CompetitorItem(name="Le Creuset Signature", price=420.00, is_direct_competitor=True),
+        future_wholesale_margin_buffer_pct=35.0,
+        planned_promo_discount_buffer_pct=15.0,
+        direct_competitors=[
+            CompetitorItem(name="Lodge Enameled Dutch Oven", price=99.95),
+            CompetitorItem(name="Misen Dutch Oven", price=165.00),
+            CompetitorItem(name="Le Creuset Signature", price=420.00),
         ],
     )
 
 
-# ==============================================================================
-# CANDIDATE OFFERS & STRESS-TEST REPORTS (PASSING & FAILING)
-# ==============================================================================
-
 @pytest.fixture
-def valid_and_invalid_candidates() -> OfferArchitectOutput:
+def valid_and_invalid_candidates(
+    trapped_consumable_unit_econ: UnitEconomicsResult,
+) -> OfferArchitectOutput:
+    econ = trapped_consumable_unit_econ
     return OfferArchitectOutput(
         candidates=[
-            CandidateOffer(
-                offer_id="offer_trap_violator",
-                hero_unit_price=15.99,  # Violates survival_floor_price (16.50)
-                ending_style="charm_99",
-                per_use_framing="$1.00 per glass",
-                bundle_name="2-Pack Trial",
-                bundle_units=2,
-                bundle_price=29.99,     # Violates minimum_viable_cart_aov (34.00)
-                free_shipping_threshold=35.00,
-                enable_bnpl=False,
-                merchandising_rationale="Aggressive entry pricing.",
+            _make_offer(
+                "offer_trap_violator",
+                round(econ.survival_floor_price - 0.01, 2),
+                max(2, econ.recommended_min_bundle_units - 1),
+                round(econ.minimum_viable_cart_aov - 0.01, 2),
             ),
-            CandidateOffer(
-                offer_id="offer_approved_3pack",
-                hero_unit_price=17.99,  # Above survival_floor_price (16.50)
-                ending_style="charm_99",
-                per_use_framing="$1.12 per 8oz serving",
-                bundle_name="3-Bottle Cold Brew Starter Pack",
-                bundle_units=3,
-                bundle_price=44.99,     # Exceeds minimum_viable_cart_aov (34.00)
-                free_shipping_threshold=40.00,
-                enable_bnpl=False,
-                merchandising_rationale="3-pack clears shipping and CAC hurdle while staying under $15/bottle.",
+            _make_offer(
+                "offer_approved_3pack",
+                17.99,
+                3,
+                44.99,
             ),
         ]
     )
 
 
 @pytest.fixture
-def mixed_stress_test_reports() -> list[OfferStressTestReport]:
+def mixed_stress_test_reports(
+    trapped_consumable_input: PricingInput,
+    trapped_consumable_unit_econ: UnitEconomicsResult,
+    valid_and_invalid_candidates: OfferArchitectOutput,
+):
     return [
-        OfferStressTestReport(
-            offer_id="offer_trap_violator",
-            hero_scenarios=[
-                ScenarioResult(
-                    scenario=ScenarioName.BASE_CASE,
-                    effective_revenue=15.99,
-                    total_variable_costs=25.43,
-                    net_profit_per_order=-9.44,
-                    net_margin_pct=-0.59,
-                    break_even_roas=0.0,
-                    passed=False,
-                )
-            ],
-            bundle_scenarios=[
-                ScenarioResult(
-                    scenario=ScenarioName.BASE_CASE,
-                    effective_revenue=29.99,
-                    total_variable_costs=30.77,
-                    net_profit_per_order=-0.78,
-                    net_margin_pct=-0.026,
-                    break_even_roas=0.0,
-                    passed=False,
-                )
-            ],
-            max_safe_discount_pct=0.0,
-            overall_passed=False,
-        ),
-        OfferStressTestReport(
-            offer_id="offer_approved_3pack",
-            hero_scenarios=[
-                ScenarioResult(
-                    scenario=ScenarioName.BASE_CASE,
-                    effective_revenue=17.99,
-                    total_variable_costs=25.49,
-                    net_profit_per_order=-7.50,
-                    net_margin_pct=-0.417,
-                    break_even_roas=0.0,
-                    passed=False,
-                )
-            ],
-            bundle_scenarios=[
-                ScenarioResult(
-                    scenario=ScenarioName.BASE_CASE,
-                    effective_revenue=44.99,
-                    total_variable_costs=36.15,
-                    net_profit_per_order=8.84,
-                    net_margin_pct=0.196,
-                    break_even_roas=1.58,
-                    passed=True,
-                ),
-                ScenarioResult(
-                    scenario=ScenarioName.PROMO_CASE,
-                    effective_revenue=38.24,
-                    total_variable_costs=35.95,
-                    net_profit_per_order=2.29,
-                    net_margin_pct=0.060,
-                    break_even_roas=1.16,
-                    passed=True,
-                ),
-                ScenarioResult(
-                    scenario=ScenarioName.AD_SPIKE_CASE,
-                    effective_revenue=44.99,
-                    total_variable_costs=40.35,
-                    net_profit_per_order=4.64,
-                    net_margin_pct=0.103,
-                    break_even_roas=1.39,
-                    passed=True,
-                ),
-            ],
-            max_safe_discount_pct=0.18,
-            overall_passed=True,
-        ),
+        run_stress_test(offer, trapped_consumable_input, trapped_consumable_unit_econ)
+        for offer in valid_and_invalid_candidates.candidates
     ]
 
 
 @pytest.fixture
-def failing_stress_test_reports() -> list[OfferStressTestReport]:
+def failing_stress_test_reports(
+    trapped_consumable_input: PricingInput,
+    trapped_consumable_unit_econ: UnitEconomicsResult,
+    valid_and_invalid_candidates: OfferArchitectOutput,
+):
+    # Complete, deterministic scenario reports whose bundle carts lose money.
+    failing_candidates = [
+        offer.model_copy(update={"bundle_units": 2, "bundle_price": 20.00})
+        for offer in valid_and_invalid_candidates.candidates
+    ]
     return [
-        OfferStressTestReport(
-            offer_id="offer_trap_violator",
-            hero_scenarios=[],
-            bundle_scenarios=[],
-            max_safe_discount_pct=0.0,
-            overall_passed=False,
-        ),
-        OfferStressTestReport(
-            offer_id="offer_approved_3pack",
-            hero_scenarios=[],
-            bundle_scenarios=[],
-            max_safe_discount_pct=0.02,
-            overall_passed=False,
-        ),
+        run_stress_test(offer, trapped_consumable_input, trapped_consumable_unit_econ)
+        for offer in failing_candidates
     ]

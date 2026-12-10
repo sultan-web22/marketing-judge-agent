@@ -20,16 +20,19 @@ def get_llm_client() -> tuple[OpenAI, str]:
 def call_structured_llm(system_prompt: str, user_payload: str, schema: Type[T]) -> T:
     """Invokes the configured LLM and enforces strict Pydantic schema parsing."""
     client, model = get_llm_client()
-    completion = client.beta.chat.completions.parse(
-        model=model,
-        temperature=0.1,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_payload},
-        ],
-        response_format=schema,
-    )
-    parsed = completion.choices[0].message.parsed
+    try:
+        completion = client.beta.chat.completions.parse(
+            model=model,
+            temperature=0.1,
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_payload},
+            ],
+            response_format=schema,
+        )
+        parsed = completion.choices[0].message.parsed if completion.choices else None
+    except (AttributeError, LookupError, TypeError) as error:
+        raise ValueError(f"LLM returned a malformed response for {schema.__name__}") from error
     if parsed is None:
         raise ValueError(f"LLM failed to return structured output for {schema.__name__}")
     return parsed

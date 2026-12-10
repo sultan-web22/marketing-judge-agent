@@ -1,0 +1,28 @@
+{
+  "candidates": [
+    {
+      "offer_id": "nile_roast_9_pack",
+      "hero_unit_price": 10.99,
+      "ending_style": ".99 Charm",
+      "per_use_framing": "$5.55 per bottle in the nine-bottle case.",
+      "bundle_name": "Nine Bottle Starter Case",
+      "bundle_units": 9,
+      "bundle_price": 49.99,
+      "free_shipping_threshold": 45.0,
+      "enable_bnpl": false,
+      "merchandising_rationale": "A case format spreads acquisition and shipping costs across multiple bottles."
+    },
+    {
+      "offer_id": "nile_roast_12_pack",
+      "hero_unit_price": 10.95,
+      "ending_style": ".95 Charm",
+      "per_use_framing": "$5.42 per bottle in the twelve-bottle case.",
+      "bundle_name": "Twelve Bottle Value Case",
+      "bundle_units": 12,
+      "bundle_price": 64.99,
+      "free_shipping_threshold": 45.0,
+      "enable_bnpl": false,
+      "merchandising_rationale": "The larger case lowers the price per bottle and spreads fixed order costs across more bottles."
+    }
+  ]
+}

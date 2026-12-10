@@ -1,0 +1,32 @@
+{
+  "is_viable": true,
+  "decision_1_hero": {
+    "retail_price_formatted": "$10.95",
+    "price_ending_strategy": ".95 Charm",
+    "per_use_value_framing": "$5.42 per bottle in the twelve-bottle case."
+  },
+  "decision_2_bundle": {
+    "is_mandatory_default": true,
+    "bundle_title": "Twelve Bottle Value Case",
+    "bundle_units": 12,
+    "bundle_price_formatted": "$64.99",
+    "free_shipping_threshold_formatted": "$45.00",
+    "bnpl_recommendation": "Do not promote installments for this order value."
+  },
+  "decision_3_rulebook": {
+    "launch_pricing_tactic": "Welcome Code Penetration",
+    "hard_max_discount_ceiling": "20.7%",
+    "guardrail_warning": "Use the tested 15% welcome offer and pause promotions if acquisition costs rise."
+  },
+  "executive_summary": "Launch with the twelve-bottle case and show the price per bottle.",
+  "unit_economics_health_summary": "The twelve-bottle case supports positive order contribution in all three tested scenarios.",
+  "single_unit_warning_callout": "Promote the twelve-bottle case as the primary offer.",
+  "competitor_positioning_summary": "The case format offers a convenient alternative to buying individual café drinks.",
+  "stress_test_matrix": [
+    {"scenario_label": "Base Case", "net_profit_formatted": "$12.81", "net_margin_formatted": "20.11%", "status_badge": "PASS"},
+    {"scenario_label": "Promo Case (15%-20% Off)", "net_profit_formatted": "$3.53", "net_margin_formatted": "6.53%", "status_badge": "PASS"},
+    {"scenario_label": "Ad-Spike Case (+30% CAC)", "net_profit_formatted": "$9.21", "net_margin_formatted": "14.45%", "status_badge": "PASS"}
+  ],
+  "merchandising_checklist": ["Show the case size", "State the price per bottle"],
+  "assumed_benchmarks_disclosure": []
+}

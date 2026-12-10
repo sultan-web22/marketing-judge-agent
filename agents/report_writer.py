@@ -1,5 +1,6 @@
 import json
 import re
+from decimal import Decimal
 from typing import Any
 
 from agents.llm_client import call_structured_llm
@@ -43,9 +44,14 @@ _FORBIDDEN_SUBSTRINGS = [
 def _sanitize_text(text: str, extra_forbidden_ids: list[str]) -> str:
     """Strips any accidental internal variable names or offer IDs from prose fields."""
     cleaned = text
-    for token in _FORBIDDEN_SUBSTRINGS + extra_forbidden_ids:
-        if token:
-            cleaned = re.sub(re.escape(token), "[redacted]", cleaned, flags=re.IGNORECASE)
+    for token in _FORBIDDEN_SUBSTRINGS:
+        cleaned = re.sub(re.escape(token), "[redacted]", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"(?<![\d.])2\.90*\s*%", "[redacted]", cleaned)
+    for offer_id in extra_forbidden_ids:
+        if offer_id:
+            cleaned = re.sub(
+                rf"(?<!\w){re.escape(offer_id)}(?!\w)", "[redacted]", cleaned, flags=re.IGNORECASE
+            )
     # Also scrub any snake_case identifiers that look like internal schema keys (e.g., offer_*)
     cleaned = re.sub(r"\boffer_[a-zA-Z0-9_]+\b", "selected offer", cleaned)
     return cleaned
@@ -68,8 +74,8 @@ def _build_deterministic_stress_matrix(
     """Builds the 3-Scenario Stress-Test table deterministically from Code Engine #2 (NFR-02)."""
     scenarios = (
         approved_stress_report.bundle_scenarios
-        if unit_economics.single_unit_trap and approved_stress_report.bundle_scenarios
-        else approved_stress_report.hero_scenarios or approved_stress_report.bundle_scenarios
+        if unit_economics.single_unit_trap
+        else approved_stress_report.hero_scenarios
     )
 
     rows: list[StressTestTableRow] = []
@@ -78,7 +84,7 @@ def _build_deterministic_stress_matrix(
             StressTestTableRow(
                 scenario_label=s.scenario.value,
                 net_profit_formatted=f"${s.net_profit_per_order:,.2f}",
-                net_margin_formatted=f"{s.net_margin_pct * 100:.1f}%",
+                net_margin_formatted=f"{s.net_margin_pct:.2f}%",
                 status_badge="PASS" if s.passed else "FAIL",
             )
         )
@@ -99,71 +105,98 @@ def run_report_writer(
     rejected_offer_ids: list[str] | None = None,
 ) -> FinalDeliverable:
     """Agent #4 entry point: synthesizes masked, founder-ready FinalDeliverable."""
+    if (
+        not judge_verdict.approved
+        or judge_verdict.selected_offer_id != approved_offer.offer_id
+        or approved_stress_report.offer_id != approved_offer.offer_id
+        or not approved_stress_report.overall_passed
+    ):
+        raise ValueError("The approved offer, passing stress report and Judge verdict must match.")
+    judge_verdict.enforce_discount_ceiling(approved_stress_report)
+
     bnpl_text = (
-        "Enable Shop Pay / Klarna / Afterpay installments (cart exceeds $75 threshold)."
-        if approved_offer.enable_bnpl or approved_offer.bundle_price >= 75.0
-        else "Keep checkout streamlined without BNPL badges (primary cart is under $75)."
+        "Offer installment payments for the primary cart of $75 or more."
+        if approved_offer.bundle_price >= 75.0
+        else "Keep checkout streamlined for this cart value."
     )
 
-    max_discount_pct_display = f"{judge_verdict.approved_max_discount_ceiling_pct * 100:.0f}%"
+    discount_pct = Decimal(str(judge_verdict.approved_max_discount_ceiling_pct))
+    max_discount_pct_display = f"{discount_pct.normalize():f}%"
+    forbidden_ids = [approved_offer.offer_id, *(rejected_offer_ids or [])]
 
-    # Pre-compute deterministic decision structures so currency and flags never drift
     locked_d1 = Decision1HeroPrice(
         retail_price_formatted=f"${approved_offer.hero_unit_price:,.2f}",
         price_ending_strategy=approved_offer.ending_style,
-        per_use_value_framing=approved_offer.per_use_framing,
+        per_use_value_framing=_sanitize_text(approved_offer.per_use_framing, forbidden_ids),
     )
     locked_d2 = Decision2PrimaryBundle(
         is_mandatory_default=unit_economics.single_unit_trap,
-        bundle_title=approved_offer.bundle_name,
+        bundle_title=_sanitize_text(approved_offer.bundle_name, forbidden_ids),
+        bundle_units=approved_offer.bundle_units,
         bundle_price_formatted=f"${approved_offer.bundle_price:,.2f}",
         free_shipping_threshold_formatted=f"${approved_offer.free_shipping_threshold:,.2f}",
         bnpl_recommendation=bnpl_text,
     )
+    locked_d3 = Decision3LaunchRulebook(
+        launch_pricing_tactic=judge_verdict.launch_tactic_name,
+        hard_max_discount_ceiling=max_discount_pct_display,
+        guardrail_warning=(
+            f"Keep launch discounts at or below {max_discount_pct_display}. "
+            "Recheck profitability before changing the offer or increasing acquisition spend."
+        ),
+    )
     locked_matrix = _build_deterministic_stress_matrix(unit_economics, approved_stress_report)
 
-    # Pass plain-English context (never raw internal field names) to the LLM
+    competitor_stats = market_analysis.competitor_stats
     sanitized_context = {
         "product_name": raw_input.product_name,
         "category": raw_input.category.value,
         "recommended_market_tier": market_analysis.recommended_tier.value,
-        "competitor_price_range": f"${market_analysis.competitor_price_min:,.2f} - ${market_analysis.competitor_price_max:,.2f}",
+        "competitor_price_range": (
+            f"${competitor_stats.direct_competitor_price_min:,.2f} - "
+            f"${competitor_stats.direct_competitor_price_max:,.2f}"
+        ),
         "in_middle_dead_zone": market_analysis.in_middle_dead_zone,
         "dead_zone_context": market_analysis.dead_zone_reasoning,
         "positioning_notes": market_analysis.strategic_positioning_notes,
         "single_unit_unprofitable_on_paid_ads": unit_economics.single_unit_trap,
         "bundle_units": approved_offer.bundle_units,
+        "hero_price": locked_d1.retail_price_formatted,
+        "bundle_price": locked_d2.bundle_price_formatted,
+        "free_shipping_threshold": locked_d2.free_shipping_threshold_formatted,
+        "checkout_installments": bnpl_text,
         "merchandising_rationale": approved_offer.merchandising_rationale,
-        "launch_tactic": judge_verdict.launch_tactic_name,
+        "launch_tactic": judge_verdict.launch_tactic_name.value,
         "max_safe_discount": max_discount_pct_display,
         "judge_rationale": judge_verdict.judge_reasoning,
         "stress_test_rows": [r.model_dump() for r in locked_matrix],
         "assumed_benchmarks": unit_economics.assumed_defaults_notes,
     }
 
-    draft = _invoke_report_llm(REPORT_SYSTEM_PROMPT, json.dumps(sanitized_context, indent=2))
-
-    # Deterministically enforce locked decisions, table rows, and warning presence
-    merged = draft.model_copy(
-        update={
+    response = _invoke_report_llm(
+        REPORT_SYSTEM_PROMPT, json.dumps(sanitized_context, indent=2, allow_nan=False)
+    )
+    draft = FinalDeliverable.model_validate(
+        response.model_dump() if isinstance(response, FinalDeliverable) else response
+    )
+    if not draft.is_viable:
+        raise ValueError("The report draft must describe the approved offer.")
+    cleaned_draft = _sanitize_structure(draft.model_dump(), forbidden_ids)
+    return FinalDeliverable.model_validate(
+        {
+            **cleaned_draft,
             "decision_1_hero": locked_d1,
             "decision_2_bundle": locked_d2,
-            "decision_3_rulebook": Decision3LaunchRulebook(
-                launch_pricing_tactic=judge_verdict.launch_tactic_name,
-                hard_max_discount_ceiling=max_discount_pct_display,
-                guardrail_warning=draft.decision_3_rulebook.guardrail_warning,
-            ),
+            "decision_3_rulebook": locked_d3,
             "stress_test_matrix": locked_matrix,
             "single_unit_warning_callout": (
-                draft.single_unit_warning_callout
-                or "Single-unit paid orders lose money after shipping and acquisition costs; lead with the multi-pack bundle as your default offer."
+                "Single-unit paid orders lose money after shipping and acquisition costs. "
+                "Lead with the multi-pack bundle as the default checkout."
                 if unit_economics.single_unit_trap
                 else None
             ),
-            "assumed_benchmarks_disclosure": list(unit_economics.assumed_defaults_notes),
+            "assumed_benchmarks_disclosure": [
+                _sanitize_text(note, forbidden_ids) for note in unit_economics.assumed_defaults_notes
+            ],
         }
     )
-
-    forbidden_ids = [approved_offer.offer_id, *(rejected_offer_ids or [])]
-    cleaned_dict = _sanitize_structure(merged.model_dump(), forbidden_ids)
-    return FinalDeliverable.model_validate(cleaned_dict)
