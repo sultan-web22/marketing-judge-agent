@@ -1,4 +1,4 @@
-# Local model evaluation
+# Model evaluation
 
 This dataset contains three synthetic products and comparison sets. Review the expected observations and disallowed assumptions in [cases.json](cases.json) before reading model outputs.
 
@@ -24,6 +24,10 @@ Start a local Ollama server and identify a small installed model with `ollama li
 - **Pipeline** calls the real orchestrator including its bounded revisions. Use `--mode pipeline --case cast-iron` for a single full-pipeline run. This mode can send more requests than the staged probe.
 
 The JSON output records the model digest, quantization, stage results, latency, request counts, and deterministic checks. Stage errors and failed automated checks yield a nonzero exit code after the runner emits results for all selected cases. Expected seed rejections in the revision probe are valid. Qualitative claims still require review against the rubric. Save run outputs outside the repository. The runner uses the production structured-call adapter over Ollama's local OpenAI-compatible endpoint. [Ollama API compatibility](https://docs.ollama.com/api/openai-compatibility) · [Local model inventory](https://docs.ollama.com/api/tags)
+
+## Check a hosted provider through Streamlit
+
+Configure the provider with `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY`. Streamlit also accepts these as top-level entries in the ignored `.streamlit/secrets.toml` file. Start the app from the repository root and submit its coffee, skincare, and high-ticket durable presets one at a time. Record the model ID, elapsed time, completed reports or recovery states, and any provider errors or retries. Check approved checkout and discount values against the stress scenarios, then review the report's claims against the preset inputs. [Application setup](../README.md#model-configuration) · [Hosted results](RESULTS.md#hosted-groq-evaluation)
 
 ## Score the outputs
 
