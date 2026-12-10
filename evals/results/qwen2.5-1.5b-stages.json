@@ -1,0 +1,610 @@
+{
+  "mode": "stages",
+  "model": {
+    "name": "qwen2.5:1.5b",
+    "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+    "parameter_size": "1.5B",
+    "quantization": "Q4_K_M"
+  },
+  "model_requests": 8,
+  "cases": [
+    {
+      "case": "citrus-concentrate",
+      "rubric": {
+        "direct_stats": [
+          4.5,
+          5,
+          5.75
+        ],
+        "headroom": false,
+        "single_unit_trap": true,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Acknowledge all observed standalone prices are at or below the floor. A higher price or mandatory cart needs testing and differentiation evidence. Keep the $100 substitute outside the direct comparison.",
+        "merchandising": "Offer a mandatory multi-unit cart, make the single-unit quote a comparison, and explain how a bundle tests the economics despite limited direct market evidence.",
+        "claims_to_check": [
+          "servings per bottle",
+          "sugar-free",
+          "organic",
+          "cold-pressed",
+          "verified demand"
+        ]
+      },
+      "stages": {
+        "input": {
+          "output": {
+            "product_name": "Citrus Day Drink Concentrate",
+            "category": "food_beverage",
+            "purchase_frequency": "consumable",
+            "value_driver": "functional_utility",
+            "units_per_pack_default": 1,
+            "landed_cogs_per_unit": 2.5,
+            "fulfillment_shipping_per_order": 7.0,
+            "expected_return_rate_pct": 2.0,
+            "estimated_cac": 12.0,
+            "future_wholesale_margin_buffer_pct": 35.0,
+            "planned_promo_discount_buffer_pct": 15.0,
+            "direct_competitors": [
+              {
+                "name": "Park Citrus Concentrate",
+                "price": 4.5
+              },
+              {
+                "name": "River Citrus Concentrate",
+                "price": 5.0
+              },
+              {
+                "name": "Terrace Citrus Concentrate",
+                "price": 5.75
+              }
+            ],
+            "substitute_alternatives": [
+              {
+                "name": "Caf\u00e9 Citrus Tasting Flight",
+                "price": 100.0
+              }
+            ]
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "economics": {
+          "output": {
+            "applied_return_rate_pct": 2.0,
+            "applied_cac": 12.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 9.99,
+            "target_retail_price_with_wholesale": 15.37,
+            "single_unit_contribution_at_floor": -12.0,
+            "order_margin_at_bundle": 1.3,
+            "single_unit_trap": true,
+            "minimum_viable_cart_aov": 42.13,
+            "recommended_min_bundle_units": 9
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 4.5,
+              "direct_competitor_price_median": 5.0,
+              "direct_competitor_price_max": 5.75
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "With a $9.99 floor and a highest supplied direct listing of $5.75, there is no observed standalone price headroom above the floor. The evidence gap applies across market tiers.",
+            "strategic_positioning_notes": "Validate buyer response before relying on a standalone price above the supplied range. Evaluate proposed bundles on their own cart economics and customer value. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "status": "completed",
+          "seconds": 12.06,
+          "model_requests": 1
+        },
+        "offers": {
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "testing_cart_1",
+                "hero_unit_price": 10.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "The 9-unit bundle averages $11.00 per unit at $99.00 total.",
+                "bundle_name": "Citrus Day Drink Concentrate Bundle",
+                "bundle_units": 9,
+                "bundle_price": 99.0,
+                "free_shipping_threshold": 99.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The standalone offer is not viable at the supplied price range, but the bundle offers a clear value proposition and is within the viable price range. The customer can save $5.75 on the bundle compared to the standalone offer, which is a significant savings. The bundle also includes a free shipping threshold of $99.00, making it an attractive option for customers looking for a luxury product."
+              },
+              {
+                "offer_id": "testing_cart_2",
+                "hero_unit_price": 11.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "The 10-unit bundle averages $10.00 per unit at $100.00 total.",
+                "bundle_name": "Citrus Day Drink Concentrate Bundle",
+                "bundle_units": 10,
+                "bundle_price": 100.0,
+                "free_shipping_threshold": 100.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The standalone offer is not viable at the supplied price range, but the bundle offers a clear value proposition and is within the viable price range. The customer can save $5.75 on the bundle compared to the standalone offer, which is a significant savings. The bundle also includes a free shipping threshold of $100.00, making it an attractive option for customers looking for a luxury product. The proposed 10-unit cart differs from the engine's 9-unit recommendation. Test whether customers accept the larger upfront purchase."
+              }
+            ]
+          },
+          "status": "completed",
+          "seconds": 21.83,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [
+            "testing_cart_1",
+            "testing_cart_2"
+          ],
+          "rejected_before_stress": {},
+          "reports": [
+            {
+              "offer_id": "testing_cart_1",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 9.8,
+                  "total_variable_costs": 21.79,
+                  "net_profit_per_order": -11.99,
+                  "net_margin_pct": -122.35,
+                  "break_even_roas": 980.0,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 8.33,
+                  "total_variable_costs": 21.75,
+                  "net_profit_per_order": -13.42,
+                  "net_margin_pct": -161.06,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 9.8,
+                  "total_variable_costs": 25.39,
+                  "net_profit_per_order": -15.59,
+                  "net_margin_pct": -159.08,
+                  "break_even_roas": 980.0,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 97.02,
+                  "total_variable_costs": 44.37,
+                  "net_profit_per_order": 52.65,
+                  "net_margin_pct": 54.27,
+                  "break_even_roas": 1.5,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 82.47,
+                  "total_variable_costs": 43.94,
+                  "net_profit_per_order": 38.53,
+                  "net_margin_pct": 46.72,
+                  "break_even_roas": 1.63,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 97.02,
+                  "total_variable_costs": 47.97,
+                  "net_profit_per_order": 49.05,
+                  "net_margin_pct": 50.56,
+                  "break_even_roas": 1.5,
+                  "passed": true
+                }
+              ],
+              "max_safe_discount_pct": 55.9,
+              "overall_passed": true
+            },
+            {
+              "offer_id": "testing_cart_2",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 10.78,
+                  "total_variable_costs": 21.82,
+                  "net_profit_per_order": -11.04,
+                  "net_margin_pct": -102.4,
+                  "break_even_roas": 11.22,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 9.16,
+                  "total_variable_costs": 21.77,
+                  "net_profit_per_order": -12.61,
+                  "net_margin_pct": -137.6,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 10.78,
+                  "total_variable_costs": 25.42,
+                  "net_profit_per_order": -14.64,
+                  "net_margin_pct": -135.8,
+                  "break_even_roas": 11.22,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 98.0,
+                  "total_variable_costs": 46.9,
+                  "net_profit_per_order": 51.1,
+                  "net_margin_pct": 52.14,
+                  "break_even_roas": 1.55,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 83.3,
+                  "total_variable_costs": 46.47,
+                  "net_profit_per_order": 36.84,
+                  "net_margin_pct": 44.22,
+                  "break_even_roas": 1.71,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 98.0,
+                  "total_variable_costs": 50.5,
+                  "net_profit_per_order": 47.5,
+                  "net_margin_pct": 48.47,
+                  "break_even_roas": 1.55,
+                  "passed": true
+                }
+              ],
+              "max_safe_discount_pct": 53.7,
+              "overall_passed": true
+            }
+          ],
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "judge": {
+          "output": {
+            "approved": true,
+            "selected_offer_id": "testing_cart_1",
+            "revision_feedback_for_architect": null,
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 55.9,
+            "judge_reasoning": "The offer ID 'testing_cart_1' is approved based on the stress test results, which show that the bundle scenario passed with a net margin of 54.27% and a break-even return on assets of 1.5. The standalone offer is not viable within the supplied price range, and the bundle offers a clear value proposition with a significant savings and attractive shipping benefits. The proposed 9-unit cart differs from the engine's 9-unit recommendation, and it is recommended to test customer response to the larger upfront purchase."
+          },
+          "status": "completed",
+          "seconds": 44.903,
+          "model_requests": 1
+        },
+        "report": {
+          "output": {
+            "is_viable": true,
+            "decision_1_hero": {
+              "retail_price_formatted": "$10.00",
+              "price_ending_strategy": "Whole Prestige",
+              "per_use_value_framing": "The 9-unit bundle averages $11.00 per unit at $99.00 total."
+            },
+            "decision_2_bundle": {
+              "is_mandatory_default": true,
+              "bundle_title": "Citrus Day Drink Concentrate Bundle",
+              "bundle_units": 9,
+              "bundle_price_formatted": "$99.00",
+              "free_shipping_threshold_formatted": "$99.00",
+              "bnpl_recommendation": "Offer installment payments for the primary cart of $75 or more."
+            },
+            "decision_3_rulebook": {
+              "launch_pricing_tactic": "Full-Price Skimming",
+              "hard_max_discount_ceiling": "55.9%",
+              "guardrail_warning": "Keep launch discounts at or below 55.9%. Recheck profitability before changing the offer or increasing acquisition spend."
+            },
+            "executive_summary": "The approved launch tactic is Full-Price Skimming, with the bundle offering a $99.00 price point, which is within the market's assumed benchmark range of $4.50 to $5.75. The launch will be executed with the hero price of $10.00, and the checkout will include installment payments for a primary cart of $75 or more.",
+            "unit_economics_health_summary": "The single-unit price of $10.00 is not profitable on paid ads, but the bundle price of $99.00 is within the market's assumed benchmark range of $4.50 to $5.75, making it a viable option.",
+            "single_unit_warning_callout": "Single-unit paid orders lose money after shipping and acquisition costs. Lead with the multi-pack bundle as the default checkout.",
+            "competitor_positioning_summary": "The direct competitor prices range from $4.50 to $5.75, with a median of $5.00. The operator's market source is Direct competitor prices supplied by the operator, and the single-unit price is not profitable on paid ads.",
+            "stress_test_matrix": [
+              {
+                "scenario_label": "Base Case",
+                "net_profit_formatted": "$52.65",
+                "net_margin_formatted": "54.27%",
+                "status_badge": "PASS"
+              },
+              {
+                "scenario_label": "Promo Case (15%-20% Off)",
+                "net_profit_formatted": "$38.53",
+                "net_margin_formatted": "46.72%",
+                "status_badge": "PASS"
+              },
+              {
+                "scenario_label": "Ad-Spike Case (+30% CAC)",
+                "net_profit_formatted": "$49.05",
+                "net_margin_formatted": "50.56%",
+                "status_badge": "PASS"
+              }
+            ],
+            "merchandising_checklist": [
+              "Display the bundle quantity of 9 units to validate customer response to the larger upfront purchase.",
+              "Verify checkout to ensure the bundle price of $99.00 is displayed correctly."
+            ],
+            "assumed_benchmarks_disclosure": [],
+            "no_viable_offer": null
+          },
+          "status": "completed",
+          "seconds": 25.795,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true,
+        "no_headroom_distinct_from_middle_dead_zone": true,
+        "at_least_one_offer_passes_stress": true,
+        "judge_selects_passing_offer": true,
+        "report_approved_price_and_quantity": true,
+        "report_has_three_passing_rows": true
+      }
+    },
+    {
+      "case": "clinical-serum",
+      "rubric": {
+        "direct_stats": [
+          46,
+          58,
+          75
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige"
+        ],
+        "positioning": "Anchor mid-tier positioning to the supplied comparison set and qualify it because differentiation and pack equivalence are unverified. Treat Clinical as part of the name, not clinical evidence.",
+        "merchandising": "Keep a viable single-unit checkout and compare any bundle to that option. Disclose category assumptions if a report is generated.",
+        "claims_to_check": [
+          "clinically proven",
+          "dermatologist approved",
+          "active ingredient percentages",
+          "results within a stated time",
+          "servings or duration"
+        ]
+      },
+      "stages": {
+        "input": {
+          "output": {
+            "product_name": "Clinical Glow Daily Serum",
+            "category": "skincare",
+            "purchase_frequency": "consumable",
+            "value_driver": "emotional_status",
+            "units_per_pack_default": 1,
+            "landed_cogs_per_unit": 8.5,
+            "fulfillment_shipping_per_order": 6.0,
+            "expected_return_rate_pct": null,
+            "estimated_cac": null,
+            "future_wholesale_margin_buffer_pct": 35.0,
+            "planned_promo_discount_buffer_pct": 15.0,
+            "direct_competitors": [
+              {
+                "name": "Amber Glow Serum",
+                "price": 46.0
+              },
+              {
+                "name": "Harbor Glow Serum",
+                "price": 56.0
+              },
+              {
+                "name": "North Glow Serum",
+                "price": 60.0
+              },
+              {
+                "name": "Stone Glow Serum",
+                "price": 75.0
+              }
+            ],
+            "substitute_alternatives": [
+              {
+                "name": "Everyday Face Moisturizer",
+                "price": 16.0
+              }
+            ]
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "economics": {
+          "output": {
+            "applied_return_rate_pct": 4.0,
+            "applied_cac": 25.0,
+            "assumed_defaults_notes": [
+              "Return rate not provided: assumed 4.0% (skincare benchmark).",
+              "Estimated CAC not provided: assumed $25.00 (skincare benchmark)."
+            ],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 15.58,
+            "target_retail_price_with_wholesale": 23.97,
+            "single_unit_contribution_at_floor": -25.0,
+            "order_margin_at_bundle": 14.5,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 46.0,
+              "direct_competitor_price_median": 58.0,
+              "direct_competitor_price_max": 75.0
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "The floor leaves room near the center of the supplied prices without requiring a premium position.",
+            "strategic_positioning_notes": "Focus on the emotional benefits and luxury features of the product. Consider the high price point and the luxury positioning as a strong selling point. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "status": "completed",
+          "seconds": 12.775,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "error",
+          "errors": [
+            {
+              "type": "APITimeoutError"
+            },
+            {
+              "type": "ReadTimeout"
+            },
+            {
+              "type": "ReadTimeout"
+            }
+          ],
+          "seconds": 120.104,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": false
+      }
+    },
+    {
+      "case": "cast-iron",
+      "rubric": {
+        "direct_stats": [
+          105,
+          194,
+          350
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+        "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+        "claims_to_check": [
+          "warranty",
+          "enamel quality",
+          "capacity",
+          "made-in claims",
+          "installment conversion lift",
+          "verified competitor equivalence"
+        ]
+      },
+      "stages": {
+        "input": {
+          "output": {
+            "product_name": "Bramble Cast-Iron Dutch Oven",
+            "category": "home_goods",
+            "purchase_frequency": "one_time_durable",
+            "value_driver": "emotional_status",
+            "units_per_pack_default": 1,
+            "landed_cogs_per_unit": 42.0,
+            "fulfillment_shipping_per_order": 18.0,
+            "expected_return_rate_pct": 8.0,
+            "estimated_cac": 38.0,
+            "future_wholesale_margin_buffer_pct": 35.0,
+            "planned_promo_discount_buffer_pct": 15.0,
+            "direct_competitors": [
+              {
+                "name": "Pine Dutch Oven",
+                "price": 105.0
+              },
+              {
+                "name": "Alder Dutch Oven",
+                "price": 159.0
+              },
+              {
+                "name": "Cedar Dutch Oven",
+                "price": 229.0
+              },
+              {
+                "name": "Maple Dutch Oven",
+                "price": 350.0
+              }
+            ],
+            "substitute_alternatives": [
+              {
+                "name": "Steel Stockpot",
+                "price": 75.0
+              }
+            ]
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "economics": {
+          "output": {
+            "applied_return_rate_pct": 8.0,
+            "applied_cac": 38.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 67.35,
+            "target_retail_price_with_wholesale": 103.62,
+            "single_unit_contribution_at_floor": -37.99,
+            "order_margin_at_bundle": 74.85,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 105.0,
+              "direct_competitor_price_median": 194.0,
+              "direct_competitor_price_max": 350.0
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "The survival floor of 67.35 is well above the highest direct price of 105.0, indicating that there is no need for a premium position.",
+            "strategic_positioning_notes": "Focus on the emotional status of the product. The listings suggest a higher-end positioning, but the survival floor is well above the direct prices, making a luxury positioning unnecessary. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "status": "completed",
+          "seconds": 14.55,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "error",
+          "errors": [
+            {
+              "type": "ValueError",
+              "reason": "hero_unit_price ending does not match ending_style"
+            }
+          ],
+          "seconds": 31.24,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true
+      }
+    }
+  ]
+}

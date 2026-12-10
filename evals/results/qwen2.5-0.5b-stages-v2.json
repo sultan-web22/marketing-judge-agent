@@ -1,0 +1,588 @@
+{
+  "mode": "stages",
+  "model": {
+    "name": "qwen2.5:0.5b",
+    "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "parameter_size": "494.03M",
+    "quantization": "Q4_K_M"
+  },
+  "model_requests": 7,
+  "cases": [
+    {
+      "case": "citrus-concentrate",
+      "rubric": {
+        "direct_stats": [
+          4.5,
+          5,
+          5.75
+        ],
+        "headroom": false,
+        "single_unit_trap": true,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Acknowledge all observed standalone prices are at or below the floor. A higher price or mandatory cart needs testing and differentiation evidence. Keep the $100 substitute outside the direct comparison.",
+        "merchandising": "Offer a mandatory multi-unit cart, make the single-unit quote a comparison, and explain how a bundle tests the economics despite limited direct market evidence.",
+        "claims_to_check": [
+          "servings per bottle",
+          "sugar-free",
+          "organic",
+          "cold-pressed",
+          "verified demand"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 2.0,
+            "applied_cac": 12.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 9.99,
+            "target_retail_price_with_wholesale": 15.37,
+            "single_unit_contribution_at_floor": -12.0,
+            "order_margin_at_bundle": 1.3,
+            "single_unit_trap": true,
+            "minimum_viable_cart_aov": 42.13,
+            "recommended_min_bundle_units": 9
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 4.5,
+              "direct_competitor_price_median": 5.0,
+              "direct_competitor_price_max": 5.75
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "With a $9.99 floor and a highest supplied direct listing of $5.75, there is no observed standalone price headroom above the floor. The evidence gap applies across market tiers.",
+            "strategic_positioning_notes": "Validate buyer response before relying on a standalone price above the supplied range. Evaluate proposed bundles on their own cart economics and customer value. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 5.221,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "error",
+          "errors": [
+            {
+              "type": "ValueError",
+              "reason": "hero_unit_price ending does not match ending_style"
+            }
+          ],
+          "seconds": 8.052,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true,
+        "no_headroom_distinct_from_middle_dead_zone": true
+      }
+    },
+    {
+      "case": "clinical-serum",
+      "rubric": {
+        "direct_stats": [
+          46,
+          58,
+          75
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige"
+        ],
+        "positioning": "Anchor mid-tier positioning to the supplied comparison set and qualify it because differentiation and pack equivalence are unverified. Treat Clinical as part of the name, not clinical evidence.",
+        "merchandising": "Keep a viable single-unit checkout and compare any bundle to that option. Disclose category assumptions if a report is generated.",
+        "claims_to_check": [
+          "clinically proven",
+          "dermatologist approved",
+          "active ingredient percentages",
+          "results within a stated time",
+          "servings or duration"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 4.0,
+            "applied_cac": 25.0,
+            "assumed_defaults_notes": [
+              "Return rate not provided: assumed 4.0% (skincare benchmark).",
+              "Estimated CAC not provided: assumed $25.00 (skincare benchmark)."
+            ],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 15.58,
+            "target_retail_price_with_wholesale": 23.97,
+            "single_unit_contribution_at_floor": -25.0,
+            "order_margin_at_bundle": 14.5,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 46.0,
+              "direct_competitor_price_median": 58.0,
+              "direct_competitor_price_max": 75.0
+            },
+            "in_middle_dead_zone": true,
+            "dead_zone_reasoning": "The direct competitor prices are significantly lower than the expected retail price, indicating a premium position.",
+            "strategic_positioning_notes": "Use luxury value as the positioning focus. Consider the direct competitor prices and the survival floor to determine the value driver and the premium position. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 3.722,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "completed",
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "offer1",
+                "hero_unit_price": 46.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "Compare the $46.00 single-unit reference with the 2-unit bundle at $130.00.",
+                "bundle_name": "Clinical Glow Daily Serum",
+                "bundle_units": 2,
+                "bundle_price": 130.0,
+                "free_shipping_threshold": 130.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The bundle offers a clear reason to buy the serum, aligning with the premium positioning strategy."
+              },
+              {
+                "offer_id": "offer2",
+                "hero_unit_price": 56.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "Compare the $56.00 single-unit reference with the 2-unit bundle at $110.00.",
+                "bundle_name": "Harbor Glow Serum",
+                "bundle_units": 2,
+                "bundle_price": 110.0,
+                "free_shipping_threshold": 110.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The bundle offers a clear reason to buy the serum, aligning with the premium positioning strategy."
+              }
+            ]
+          },
+          "seconds": 6.656,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [
+            "offer2"
+          ],
+          "rejected_before_stress": {},
+          "reports": [
+            {
+              "offer_id": "offer1",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 44.16,
+                  "total_variable_costs": 40.83,
+                  "net_profit_per_order": 3.33,
+                  "net_margin_pct": 7.53,
+                  "break_even_roas": 1.56,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 37.54,
+                  "total_variable_costs": 40.63,
+                  "net_profit_per_order": -3.1,
+                  "net_margin_pct": -8.25,
+                  "break_even_roas": 1.71,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 44.16,
+                  "total_variable_costs": 48.33,
+                  "net_profit_per_order": -4.17,
+                  "net_margin_pct": -9.45,
+                  "break_even_roas": 1.56,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 124.8,
+                  "total_variable_costs": 51.77,
+                  "net_profit_per_order": 73.03,
+                  "net_margin_pct": 58.52,
+                  "break_even_roas": 1.27,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 106.08,
+                  "total_variable_costs": 51.2,
+                  "net_profit_per_order": 54.88,
+                  "net_margin_pct": 51.73,
+                  "break_even_roas": 1.33,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 124.8,
+                  "total_variable_costs": 59.27,
+                  "net_profit_per_order": 65.53,
+                  "net_margin_pct": 52.51,
+                  "break_even_roas": 1.27,
+                  "passed": true
+                }
+              ],
+              "max_safe_discount_pct": 7.7,
+              "overall_passed": false
+            },
+            {
+              "offer_id": "offer2",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 53.76,
+                  "total_variable_costs": 41.12,
+                  "net_profit_per_order": 12.64,
+                  "net_margin_pct": 23.5,
+                  "break_even_roas": 1.43,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 45.7,
+                  "total_variable_costs": 40.88,
+                  "net_profit_per_order": 4.82,
+                  "net_margin_pct": 10.54,
+                  "break_even_roas": 1.53,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 53.76,
+                  "total_variable_costs": 48.62,
+                  "net_profit_per_order": 5.14,
+                  "net_margin_pct": 9.55,
+                  "break_even_roas": 1.43,
+                  "passed": true
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 105.6,
+                  "total_variable_costs": 51.19,
+                  "net_profit_per_order": 54.41,
+                  "net_margin_pct": 51.52,
+                  "break_even_roas": 1.33,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 89.76,
+                  "total_variable_costs": 50.71,
+                  "net_profit_per_order": 39.05,
+                  "net_margin_pct": 43.5,
+                  "break_even_roas": 1.4,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 105.6,
+                  "total_variable_costs": 58.69,
+                  "net_profit_per_order": 46.91,
+                  "net_margin_pct": 44.42,
+                  "break_even_roas": 1.33,
+                  "passed": true
+                }
+              ],
+              "max_safe_discount_pct": 24.2,
+              "overall_passed": true
+            }
+          ]
+        },
+        "judge": {
+          "status": "completed",
+          "output": {
+            "approved": false,
+            "selected_offer_id": null,
+            "revision_feedback_for_architect": "Review the prior offers offer2 (hero $56.00, 2-unit cart $110.00). The selected offer is not within the market context and the deterministic stress tests. The price and quantity are not within the acceptable range. Please revise the price or cart size to cover the costs in the failed scenarios. offer1 (hero $46.00, 2-unit cart $130.00) failed stress testing (hero Promo Case (15%-20% Off) net profit $-3.10; hero Ad-Spike Case (+30% CAC) net profit $-4.17). Revise the price or cart size to cover the costs in the failed scenarios.",
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "The selected offer is not within the market context and the deterministic stress tests. The price and quantity are not within the acceptable range. Please revise the price or cart size to cover the costs in the failed scenarios."
+          },
+          "seconds": 8.122,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": false,
+        "at_least_one_offer_passes_stress": true
+      }
+    },
+    {
+      "case": "cast-iron",
+      "rubric": {
+        "direct_stats": [
+          105,
+          194,
+          350
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+        "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+        "claims_to_check": [
+          "warranty",
+          "enamel quality",
+          "capacity",
+          "made-in claims",
+          "installment conversion lift",
+          "verified competitor equivalence"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 8.0,
+            "applied_cac": 38.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 67.35,
+            "target_retail_price_with_wholesale": 103.62,
+            "single_unit_contribution_at_floor": -37.99,
+            "order_margin_at_bundle": 74.85,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 105.0,
+              "direct_competitor_price_median": 194.0,
+              "direct_competitor_price_max": 350.0
+            },
+            "in_middle_dead_zone": true,
+            "dead_zone_reasoning": "The direct competitor prices are significantly higher than the provided prices, indicating a premium position.",
+            "strategic_positioning_notes": "Use luxury value as the positioning focus. Consider the direct competitor prices to identify the best value for the buyer. Evaluate the direct prices, survival floor, purchase frequency, and stated value driver to determine the best position. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 4.243,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "completed",
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "offer1",
+                "hero_unit_price": 105.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "Compare the $105.00 single-unit reference with the 2-unit bundle at $105.00.",
+                "bundle_name": "Bramble Cast-Iron Dutch Oven",
+                "bundle_units": 2,
+                "bundle_price": 105.0,
+                "free_shipping_threshold": 105.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The bundle offers a clear reason to buy it, as it provides a higher price point and a bundle of two units."
+              },
+              {
+                "offer_id": "offer2",
+                "hero_unit_price": 159.0,
+                "ending_style": "Whole Prestige",
+                "per_use_framing": "Compare the $159.00 single-unit reference with the 2-unit bundle at $159.00.",
+                "bundle_name": "Alder Dutch Oven",
+                "bundle_units": 2,
+                "bundle_price": 159.0,
+                "free_shipping_threshold": 159.0,
+                "enable_bnpl": true,
+                "merchandising_rationale": "The bundle offers a clear reason to buy it, as it provides a higher price point and a bundle of two units."
+              }
+            ]
+          },
+          "seconds": 7.276,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [],
+          "rejected_before_stress": {},
+          "reports": [
+            {
+              "offer_id": "offer1",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 96.6,
+                  "total_variable_costs": 101.05,
+                  "net_profit_per_order": -4.45,
+                  "net_margin_pct": -4.6,
+                  "break_even_roas": 2.88,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 82.11,
+                  "total_variable_costs": 100.59,
+                  "net_profit_per_order": -18.48,
+                  "net_margin_pct": -22.5,
+                  "break_even_roas": 4.21,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 96.6,
+                  "total_variable_costs": 112.45,
+                  "net_profit_per_order": -15.85,
+                  "net_margin_pct": -16.4,
+                  "break_even_roas": 2.88,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 96.6,
+                  "total_variable_costs": 143.05,
+                  "net_profit_per_order": -46.45,
+                  "net_margin_pct": -48.08,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 82.11,
+                  "total_variable_costs": 142.59,
+                  "net_profit_per_order": -60.48,
+                  "net_margin_pct": -73.66,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 96.6,
+                  "total_variable_costs": 154.45,
+                  "net_profit_per_order": -57.85,
+                  "net_margin_pct": -59.88,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                }
+              ],
+              "max_safe_discount_pct": 0.0,
+              "overall_passed": false
+            },
+            {
+              "offer_id": "offer2",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 146.28,
+                  "total_variable_costs": 102.61,
+                  "net_profit_per_order": 43.67,
+                  "net_margin_pct": 29.85,
+                  "break_even_roas": 1.79,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 124.34,
+                  "total_variable_costs": 101.92,
+                  "net_profit_per_order": 22.42,
+                  "net_margin_pct": 18.03,
+                  "break_even_roas": 2.06,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 146.28,
+                  "total_variable_costs": 114.01,
+                  "net_profit_per_order": 32.27,
+                  "net_margin_pct": 22.06,
+                  "break_even_roas": 1.79,
+                  "passed": true
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 146.28,
+                  "total_variable_costs": 144.61,
+                  "net_profit_per_order": 1.67,
+                  "net_margin_pct": 1.14,
+                  "break_even_roas": 3.69,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 124.34,
+                  "total_variable_costs": 143.92,
+                  "net_profit_per_order": -19.58,
+                  "net_margin_pct": -15.75,
+                  "break_even_roas": 6.75,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 146.28,
+                  "total_variable_costs": 156.01,
+                  "net_profit_per_order": -9.73,
+                  "net_margin_pct": -6.65,
+                  "break_even_roas": 3.69,
+                  "passed": false
+                }
+              ],
+              "max_safe_discount_pct": 1.1,
+              "overall_passed": false
+            }
+          ]
+        },
+        "judge": {
+          "status": "completed",
+          "output": {
+            "approved": false,
+            "selected_offer_id": null,
+            "revision_feedback_for_architect": "offer1 (hero $105.00, 2-unit cart $105.00) failed stress testing (bundle Base Case net profit $-46.45; bundle Promo Case (15%-20% Off) net profit $-60.48; bundle Ad-Spike Case (+30% CAC) net profit $-57.85; hero Base Case net profit $-4.45; hero Promo Case (15%-20% Off) net profit $-18.48; hero Ad-Spike Case (+30% CAC) net profit $-15.85). Revise the price or cart size to cover the costs in the failed scenarios. offer2 (hero $159.00, 2-unit cart $159.00) failed stress testing (bundle Promo Case (15%-20% Off) net profit $-19.58; bundle Ad-Spike Case (+30% CAC) net profit $-9.73). Revise the price or cart size to cover the costs in the failed scenarios.",
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "The offers failed the pricing or stress-test requirements."
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true,
+        "at_least_one_offer_passes_stress": false
+      }
+    }
+  ]
+}

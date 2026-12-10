@@ -106,7 +106,6 @@ def run_pricing_pipeline(raw_input: PricingInput) -> FinalDeliverable:
 
     try:
         market = run_market_analyst(raw_input, economics)
-        market.validate_against_floor(economics.survival_floor_price)
     except (OpenAIError, ValueError, ArithmeticError) as error:
         raise PricingInferenceError("Market analysis could not be completed.") from error
 
@@ -149,7 +148,10 @@ def run_pricing_pipeline(raw_input: PricingInput) -> FinalDeliverable:
         ]
         state.rejected_candidates_log.extend(reasons)
         state.all_candidates_failed_economics = not eligible
-        state.stress_tests = [run_stress_test(offer, raw_input, economics) for offer in eligible]
+        try:
+            state.stress_tests = [run_stress_test(offer, raw_input, economics) for offer in eligible]
+        except (ArithmeticError, ValueError) as error:
+            raise PricingInferenceError("Offer economics could not be evaluated.") from error
         tested.extend(state.stress_tests)
         if not eligible:
             feedback = "Revise the proposals to clear the economics checks. " + " | ".join(reasons)

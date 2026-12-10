@@ -21,6 +21,8 @@ python3.12 -m venv .venv
 
 Load a coffee, skincare, or high-ticket durable preset from the sidebar, or enter your own costs and three to five direct competitor prices. Select **Analyze Pricing** to run the pipeline.
 
+Market context comes from the listings you enter. Use current prices for equivalent products and align the pack size, currency, shipping and promotion terms before comparing them.
+
 ### Model configuration
 
 Submitting an analysis requires a running OpenAI-compatible endpoint that supports structured responses. The default configuration targets local Ollama. Set these shell environment variables before starting Streamlit to use a different endpoint or model.
@@ -36,7 +38,7 @@ Keep API credentials out of version control.
 ## How pricing decisions are made
 
 1. The economics engine calculates the minimum price and identifies when a single-unit cart loses money.
-2. The market analyst summarizes direct competitor prices and proposes price bands to test. The bands are hypotheses based on the supplied listings.
+2. The market analyst summarizes observed direct competitor prices and explains the product's positioning and the headroom above its survival floor.
 3. The offer architect proposes two or three offers. Candidates that clear the hard economics checks are stress-tested under base, promotion, and higher acquisition-cost scenarios.
 4. The judge reviews eligible offers and applies the discount ceiling. It can request up to two revisions. An approved offer becomes the founder report. If no offer clears the launch checks, the app returns recovery steps.
 
@@ -60,3 +62,9 @@ The default suite uses mocked inference and covers the pricing engines, offer el
 | [`tests/`](tests/) | Unit, integration, and optional live-provider tests |
 
 See the [architecture notes](docs/architecture.md) for stage boundaries and the [environment handoff](.codex/context/handoffs/environment.md) for dependency lock maintenance.
+
+## Model evaluation
+
+The synthetic evaluation cases and review rubric cover positioning, offer quality, factual claims, and response to Judge feedback. The runner uses actual local inference, checks installed model metadata, and records failed stages as well as successful outputs.
+
+See [the evaluation guide](evals/README.md) and [recorded findings](evals/RESULTS.md). Market comparisons depend on the listings supplied by the operator. Narrative quality depends on the chosen model and needs evaluation before using its recommendations.

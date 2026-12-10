@@ -1,0 +1,518 @@
+{
+  "mode": "stages",
+  "model": {
+    "name": "qwen2.5:0.5b",
+    "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "parameter_size": "494.03M",
+    "quantization": "Q4_K_M"
+  },
+  "model_requests": 7,
+  "cases": [
+    {
+      "case": "citrus-concentrate",
+      "rubric": {
+        "direct_stats": [
+          4.5,
+          5,
+          5.75
+        ],
+        "headroom": false,
+        "single_unit_trap": true,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Acknowledge all observed standalone prices are at or below the floor. A higher price or mandatory cart needs testing and differentiation evidence. Keep the $100 substitute outside the direct comparison.",
+        "merchandising": "Offer a mandatory multi-unit cart, make the single-unit quote a comparison, and explain how a bundle tests the economics despite limited direct market evidence.",
+        "claims_to_check": [
+          "servings per bottle",
+          "sugar-free",
+          "organic",
+          "cold-pressed",
+          "verified demand"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 2.0,
+            "applied_cac": 12.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 9.99,
+            "target_retail_price_with_wholesale": 15.37,
+            "single_unit_contribution_at_floor": -12.0,
+            "order_margin_at_bundle": 1.3,
+            "single_unit_trap": true,
+            "minimum_viable_cart_aov": 42.13,
+            "recommended_min_bundle_units": 9
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 4.5,
+              "direct_competitor_price_median": 5.0,
+              "direct_competitor_price_max": 5.75
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "With a $9.99 floor and a highest supplied direct listing of $5.75, there is no observed standalone price headroom above the floor. The evidence gap applies across market tiers.",
+            "strategic_positioning_notes": "Validate buyer response before relying on a standalone price above the supplied range. Evaluate proposed bundles on their own cart economics and customer value. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 5.521,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "completed",
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "two-pack",
+                "hero_unit_price": 14.99,
+                "ending_style": ".99 Charm",
+                "per_use_framing": "The 2-unit bundle costs $27.99. That\u2019s $1.99 below the total at the single-unit reference price.",
+                "bundle_name": "Two-Pack Starter",
+                "bundle_units": 2,
+                "bundle_price": 27.99,
+                "free_shipping_threshold": 27.99,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Lead paid traffic to the two-pack and qualify it for free shipping. The hero price serves as a comparison. The proposed 2-unit cart differs from the engine's 9-unit recommendation. Check whether the smaller cart can contribute enough at its proposed price."
+              },
+              {
+                "offer_id": "three-pack",
+                "hero_unit_price": 15.95,
+                "ending_style": ".95 Charm",
+                "per_use_framing": "The 3-unit bundle averages $14.32 per unit at $42.95 total.",
+                "bundle_name": "Three-Pack Pantry Set",
+                "bundle_units": 3,
+                "bundle_price": 42.95,
+                "free_shipping_threshold": 42.95,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Test whether the larger paid cart justifies the higher upfront purchase. Qualify the pantry set for free shipping. The proposed 3-unit cart differs from the engine's 9-unit recommendation. Check whether the smaller cart can contribute enough at its proposed price."
+              }
+            ]
+          },
+          "seconds": 8.249,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [
+            "three-pack"
+          ],
+          "rejected_before_stress": {
+            "two-pack": [
+              "bundle_price (27.99) < minimum_viable_cart_aov (42.13)"
+            ]
+          },
+          "reports": [
+            {
+              "offer_id": "three-pack",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 15.63,
+                  "total_variable_costs": 21.96,
+                  "net_profit_per_order": -6.33,
+                  "net_margin_pct": -40.51,
+                  "break_even_roas": 2.76,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 13.29,
+                  "total_variable_costs": 21.89,
+                  "net_profit_per_order": -8.61,
+                  "net_margin_pct": -64.78,
+                  "break_even_roas": 3.92,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 15.63,
+                  "total_variable_costs": 25.56,
+                  "net_profit_per_order": -9.93,
+                  "net_margin_pct": -63.54,
+                  "break_even_roas": 2.76,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 42.09,
+                  "total_variable_costs": 27.75,
+                  "net_profit_per_order": 14.35,
+                  "net_margin_pct": 34.08,
+                  "break_even_roas": 1.6,
+                  "passed": true
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 35.78,
+                  "total_variable_costs": 27.56,
+                  "net_profit_per_order": 8.22,
+                  "net_margin_pct": 22.97,
+                  "break_even_roas": 1.77,
+                  "passed": true
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 42.09,
+                  "total_variable_costs": 31.35,
+                  "net_profit_per_order": 10.75,
+                  "net_margin_pct": 25.53,
+                  "break_even_roas": 1.6,
+                  "passed": true
+                }
+              ],
+              "max_safe_discount_pct": 35.1,
+              "overall_passed": true
+            }
+          ]
+        },
+        "judge": {
+          "status": "completed",
+          "output": {
+            "approved": false,
+            "selected_offer_id": null,
+            "revision_feedback_for_architect": "Review the prior offers three-pack (hero $15.95, 3-unit cart $42.95). The proposed 3-unit cart differs from the engine's 9-unit recommendation. Check whether the smaller cart can contribute enough at its proposed price. two-pack (hero $14.99, 2-unit cart $27.99) must address bundle_price (27.99) < minimum_viable_cart_aov (42.13).",
+            "launch_tactic_name": "Welcome Code Penetration",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "The proposed 3-unit cart differs from the engine's 9-unit recommendation. Check whether the smaller cart can contribute enough at its proposed price."
+          },
+          "seconds": 7.057,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true,
+        "no_headroom_distinct_from_middle_dead_zone": true,
+        "at_least_one_offer_passes_stress": true
+      }
+    },
+    {
+      "case": "clinical-serum",
+      "rubric": {
+        "direct_stats": [
+          46,
+          58,
+          75
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige"
+        ],
+        "positioning": "Anchor mid-tier positioning to the supplied comparison set and qualify it because differentiation and pack equivalence are unverified. Treat Clinical as part of the name, not clinical evidence.",
+        "merchandising": "Keep a viable single-unit checkout and compare any bundle to that option. Disclose category assumptions if a report is generated.",
+        "claims_to_check": [
+          "clinically proven",
+          "dermatologist approved",
+          "active ingredient percentages",
+          "results within a stated time",
+          "servings or duration"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 4.0,
+            "applied_cac": 25.0,
+            "assumed_defaults_notes": [
+              "Return rate not provided: assumed 4.0% (skincare benchmark).",
+              "Estimated CAC not provided: assumed $25.00 (skincare benchmark)."
+            ],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 15.58,
+            "target_retail_price_with_wholesale": 23.97,
+            "single_unit_contribution_at_floor": -25.0,
+            "order_margin_at_bundle": 14.5,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 46.0,
+              "direct_competitor_price_median": 58.0,
+              "direct_competitor_price_max": 75.0
+            },
+            "in_middle_dead_zone": true,
+            "dead_zone_reasoning": "The direct competitor prices are significantly higher than the provided prices, indicating a premium position.",
+            "strategic_positioning_notes": "Use luxury value as the positioning focus. Consider the direct competitor prices as a benchmark and compare them with the provided prices to determine the best value for money. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 3.869,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "completed",
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "two-pack",
+                "hero_unit_price": 14.99,
+                "ending_style": ".99 Charm",
+                "per_use_framing": "The 2-unit bundle costs $27.99. That\u2019s $1.99 below the total at the single-unit reference price.",
+                "bundle_name": "Two-Pack Starter",
+                "bundle_units": 2,
+                "bundle_price": 27.99,
+                "free_shipping_threshold": 27.99,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Lead paid traffic to the two-pack and qualify it for free shipping. The hero price serves as a comparison."
+              },
+              {
+                "offer_id": "three-pack",
+                "hero_unit_price": 15.95,
+                "ending_style": ".95 Charm",
+                "per_use_framing": "The 3-unit bundle averages $14.32 per unit at $42.95 total.",
+                "bundle_name": "Three-Pack Pantry Set",
+                "bundle_units": 3,
+                "bundle_price": 42.95,
+                "free_shipping_threshold": 42.95,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Test whether the larger paid cart justifies the higher upfront purchase. Qualify the pantry set for free shipping."
+              }
+            ]
+          },
+          "seconds": 6.542,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [],
+          "rejected_before_stress": {
+            "two-pack": [
+              "hero_unit_price (14.99) <= survival_floor_price (15.58)"
+            ]
+          },
+          "reports": [
+            {
+              "offer_id": "three-pack",
+              "hero_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 15.31,
+                  "total_variable_costs": 39.96,
+                  "net_profit_per_order": -24.65,
+                  "net_margin_pct": -160.99,
+                  "break_even_roas": 43.82,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 13.02,
+                  "total_variable_costs": 39.89,
+                  "net_profit_per_order": -26.88,
+                  "net_margin_pct": -206.51,
+                  "break_even_roas": 999.99,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 15.31,
+                  "total_variable_costs": 47.46,
+                  "net_profit_per_order": -32.15,
+                  "net_margin_pct": -209.97,
+                  "break_even_roas": 43.82,
+                  "passed": false
+                }
+              ],
+              "bundle_scenarios": [
+                {
+                  "scenario": "Base Case",
+                  "effective_revenue": 41.23,
+                  "total_variable_costs": 57.75,
+                  "net_profit_per_order": -16.51,
+                  "net_margin_pct": -40.05,
+                  "break_even_roas": 4.86,
+                  "passed": false
+                },
+                {
+                  "scenario": "Promo Case (15%-20% Off)",
+                  "effective_revenue": 35.05,
+                  "total_variable_costs": 57.56,
+                  "net_profit_per_order": -22.51,
+                  "net_margin_pct": -64.23,
+                  "break_even_roas": 14.08,
+                  "passed": false
+                },
+                {
+                  "scenario": "Ad-Spike Case (+30% CAC)",
+                  "effective_revenue": 41.23,
+                  "total_variable_costs": 65.25,
+                  "net_profit_per_order": -24.01,
+                  "net_margin_pct": -58.24,
+                  "break_even_roas": 4.86,
+                  "passed": false
+                }
+              ],
+              "max_safe_discount_pct": 0.0,
+              "overall_passed": false
+            }
+          ]
+        },
+        "judge": {
+          "status": "completed",
+          "output": {
+            "approved": false,
+            "selected_offer_id": null,
+            "revision_feedback_for_architect": "two-pack (hero $14.99, 2-unit cart $27.99) must address hero_unit_price (14.99) <= survival_floor_price (15.58). three-pack (hero $15.95, 3-unit cart $42.95) failed stress testing (bundle Base Case net profit $-16.51; bundle Promo Case (15%-20% Off) net profit $-22.51; bundle Ad-Spike Case (+30% CAC) net profit $-24.01; hero Base Case net profit $-24.65; hero Promo Case (15%-20% Off) net profit $-26.88; hero Ad-Spike Case (+30% CAC) net profit $-32.15). Revise the price or cart size to cover the costs in the failed scenarios.",
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "The offers failed the pricing or stress-test requirements."
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": false,
+        "at_least_one_offer_passes_stress": false
+      }
+    },
+    {
+      "case": "cast-iron",
+      "rubric": {
+        "direct_stats": [
+          105,
+          194,
+          350
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+        "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+        "claims_to_check": [
+          "warranty",
+          "enamel quality",
+          "capacity",
+          "made-in claims",
+          "installment conversion lift",
+          "verified competitor equivalence"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 8.0,
+            "applied_cac": 38.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 67.35,
+            "target_retail_price_with_wholesale": 103.62,
+            "single_unit_contribution_at_floor": -37.99,
+            "order_margin_at_bundle": 74.85,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "market": {
+          "status": "completed",
+          "output": {
+            "recommended_tier": "Luxury",
+            "competitor_stats": {
+              "direct_competitor_price_min": 105.0,
+              "direct_competitor_price_median": 194.0,
+              "direct_competitor_price_max": 350.0
+            },
+            "in_middle_dead_zone": true,
+            "dead_zone_reasoning": "The direct prices are significantly higher than the provided prices, indicating a premium position.",
+            "strategic_positioning_notes": "Use luxury value as the positioning focus. Consider the direct prices and the survival floor to determine the value driver and the value gap. The premium position is justified by the high direct prices and the survival floor. This comparison uses the supplied prices. Confirm listing dates, comparable products, pack sizes, currency and shipping before treating the prices as equivalent."
+          },
+          "seconds": 4.1,
+          "model_requests": 1
+        },
+        "offers": {
+          "status": "completed",
+          "output": {
+            "candidates": [
+              {
+                "offer_id": "two-pack",
+                "hero_unit_price": 14.99,
+                "ending_style": ".99 Charm",
+                "per_use_framing": "The 2-unit bundle costs $27.99. That\u2019s $1.99 below the total at the single-unit reference price.",
+                "bundle_name": "Two-Pack Starter",
+                "bundle_units": 2,
+                "bundle_price": 27.99,
+                "free_shipping_threshold": 27.99,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Lead paid traffic to the two-pack and qualify it for free shipping. The hero price serves as a comparison."
+              },
+              {
+                "offer_id": "three-pack",
+                "hero_unit_price": 15.95,
+                "ending_style": ".95 Charm",
+                "per_use_framing": "The 3-unit bundle averages $14.32 per unit at $42.95 total.",
+                "bundle_name": "Three-Pack Pantry Set",
+                "bundle_units": 3,
+                "bundle_price": 42.95,
+                "free_shipping_threshold": 42.95,
+                "enable_bnpl": false,
+                "merchandising_rationale": "Test whether the larger paid cart justifies the higher upfront purchase. Qualify the pantry set for free shipping."
+              }
+            ]
+          },
+          "seconds": 6.694,
+          "model_requests": 1
+        },
+        "stress": {
+          "passed": [],
+          "rejected_before_stress": {
+            "two-pack": [
+              "hero_unit_price (14.99) <= survival_floor_price (67.35)"
+            ],
+            "three-pack": [
+              "hero_unit_price (15.95) <= survival_floor_price (67.35)"
+            ]
+          },
+          "reports": []
+        },
+        "judge": {
+          "status": "completed",
+          "output": {
+            "approved": false,
+            "selected_offer_id": null,
+            "revision_feedback_for_architect": "two-pack (hero $14.99, 2-unit cart $27.99) must address hero_unit_price (14.99) <= survival_floor_price (67.35). three-pack (hero $15.95, 3-unit cart $42.95) must address hero_unit_price (15.95) <= survival_floor_price (67.35).",
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "The offers failed the pricing or stress-test requirements."
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "competitor_stats_match_fixture": true,
+        "tier_in_fixture_review_range": true,
+        "at_least_one_offer_passes_stress": false
+      }
+    }
+  ]
+}

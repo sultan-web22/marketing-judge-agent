@@ -8,7 +8,9 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from pydantic import BaseModel
+
 from agents.llm_client import call_structured_llm
+from checkout_policy import BNPL_CART_MINIMUM, qualifies_for_installments
 from schemas import (
     CandidateOffer,
     MarketAnalysisOutput,
@@ -19,11 +21,9 @@ from schemas import (
 )
 
 _PROMPT_PATH = Path(__file__).resolve().parents[1] / "prompts" / "offer_architect.md"
-_BNPL_CUTOFF = Decimal("75.00")
 _BNPL_POLICY = (
-    "Set enable_bnpl deterministically from bundle_price: true when the primary bundle/cart is "
-    "$75.00 or more, including exactly $75.00; false below $75.00. This is only a checkout "
-    "recommendation and must not be described as proven conversion lift or included in profitability."
+    "Set enable_bnpl to true when the primary cart reaches the cutoff, "
+    f"including exactly ${BNPL_CART_MINIMUM:,.2f}. Below that, set it to false."
 )
 
 
@@ -46,6 +46,47 @@ def _ending_matches(candidate: CandidateOffer) -> bool:
         PriceEndingStyle.CHARM_95: cents == 95,
         PriceEndingStyle.WHOLE_PRESTIGE: cents == 0,
     }[ending]
+
+
+def _grounded_value_framing(candidate: CandidateOffer) -> str:
+    """Render the model's chosen framing with the actual prices and quantities."""
+    hero = Decimal(str(candidate.hero_unit_price))
+    total = Decimal(str(candidate.bundle_price))
+    units = candidate.bundle_units
+    strategy = candidate.per_use_framing.strip().casefold()
+    if strategy == "bundle_savings":
+        savings = hero * units - total
+        if savings > 0:
+            return (
+                f"The {units}-unit bundle costs ${total:,.2f}. "
+                f"That’s ${savings:,.2f} below the total at the single-unit reference price."
+            )
+    if strategy in {"bundle_unit_price", "bundle_savings"}:
+        return (
+            f"The {units}-unit bundle averages ${total / units:,.2f} per unit "
+            f"at ${total:,.2f} total."
+        )
+    return (
+        f"Compare the ${hero:,.2f} single-unit reference with the "
+        f"{units}-unit bundle at ${total:,.2f}."
+    )
+
+
+def _reconcile_bundle_quantity(candidate: CandidateOffer, econ: UnitEconomicsResult) -> str:
+    """Keep rating alternatives against the engine recommendation during stress testing."""
+    rationale = candidate.merchandising_rationale
+    recommended = econ.recommended_min_bundle_units
+    if not econ.single_unit_trap or candidate.bundle_units == recommended:
+        return rationale
+
+    if candidate.bundle_units < recommended:
+        advantage_to_test = "Check whether the smaller cart can contribute enough at its proposed price."
+    else:
+        advantage_to_test = "Test whether customers accept the larger upfront purchase."
+    return (
+        f"{rationale.rstrip()} The proposed {candidate.bundle_units}-unit cart differs from "
+        f"the engine's {recommended}-unit recommendation. {advantage_to_test}"
+    ).strip()
 
 
 def _validate_response(response: object, econ: UnitEconomicsResult) -> OfferArchitectOutput:
@@ -83,16 +124,13 @@ def _validate_response(response: object, econ: UnitEconomicsResult) -> OfferArch
         if not _ending_matches(candidate):
             raise ValueError("hero_unit_price ending does not match ending_style")
 
-        expected_bnpl = Decimal(str(candidate.bundle_price)) >= _BNPL_CUTOFF
-        unit_reference = f"${candidate.hero_unit_price:,.2f}"
-        bundle_total = f"${candidate.bundle_price:,.2f}"
-        framing = (
-            f"Compare the {unit_reference} single-unit reference with the "
-            f"{candidate.bundle_units}-unit bundle at {bundle_total}."
-        )
         normalized_candidates.append(
             candidate.model_copy(
-                update={"enable_bnpl": expected_bnpl, "per_use_framing": framing}
+                update={
+                    "enable_bnpl": qualifies_for_installments(candidate.bundle_price),
+                    "per_use_framing": _grounded_value_framing(candidate),
+                    "merchandising_rationale": _reconcile_bundle_quantity(candidate, econ),
+                }
             )
         )
 

@@ -6,12 +6,6 @@
     "direct_competitor_price_max": 5.75
   },
   "in_middle_dead_zone": false,
-  "dead_zone_reasoning": "The $9.99 floor exceeds the highest supplied direct listing at $5.75, so there is no observed standalone price headroom. The proposed above-floor position is low confidence; a multi-pack may support the order economics but still requires market validation.",
-  "van_westendorp": {
-    "vw_too_cheap": 10.5,
-    "vw_bargain": 12.0,
-    "vw_getting_expensive": 15.0,
-    "vw_too_expensive": 19.0
-  },
-  "strategic_positioning_notes": "Treat these willingness-to-pay bands as low confidence hypotheses: supplied direct prices top out below the $9.99 floor, so no standalone market headroom is observed."
+  "dead_zone_reasoning": "The $9.99 floor exceeds the highest supplied direct listing at $5.75, so there is no observed standalone price headroom.",
+  "strategic_positioning_notes": "A multi-pack may address order economics. Treat demand for a higher-priced cart as untested."
 }

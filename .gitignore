@@ -9,7 +9,6 @@ htmlcov/
 .env.*
 !.env.example
 
-# Local source material and Codex configuration
+# Local source material and evaluation transcripts
 /SRS/
-/.codex/agents/
-/.codex/config.toml
+/evals/runs/

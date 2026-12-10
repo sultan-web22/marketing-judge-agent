@@ -370,7 +370,10 @@ def render_input_form() -> Optional[PricingInput]:
 
         # --- 3. Direct Category Competitors (3-5) ---
         st.subheader("3. Direct Competitors (3–5)")
-        st.caption("Direct category peers used for market price benchmarking.")
+        st.caption(
+            "Enter current prices for comparable products. Use one currency and a consistent "
+            "pack size and shipping basis."
+        )
         direct_count = int(st.session_state[_key("direct_count")])
         for idx in range(direct_count):
             col_name, col_price = st.columns([2, 1])

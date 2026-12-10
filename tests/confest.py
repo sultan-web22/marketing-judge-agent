@@ -19,20 +19,12 @@ from schemas import (
     PurchaseFrequency,
     UnitEconomicsResult,
     ValueDriver,
-    VanWestendorpBands,
 )
 
 
 def _make_market(inp: PricingInput, econ: UnitEconomicsResult) -> MarketAnalysisOutput:
     prices = sorted(item.price for item in inp.direct_competitors)
     competitor_median = median(prices)
-    floor = econ.survival_floor_price
-    bands = VanWestendorpBands(
-        vw_too_cheap=round(max(floor + 0.01, competitor_median * 0.95), 2),
-        vw_bargain=round(max(floor + 1.00, competitor_median), 2),
-        vw_getting_expensive=round(max(floor + 2.00, competitor_median * 1.15), 2),
-        vw_too_expensive=round(max(floor + 3.00, competitor_median * 1.35), 2),
-    )
     return MarketAnalysisOutput(
         recommended_tier=MarketTier.MID_TIER,
         competitor_stats=DeterministicCompetitorStats(
@@ -41,9 +33,12 @@ def _make_market(inp: PricingInput, econ: UnitEconomicsResult) -> MarketAnalysis
             direct_competitor_price_max=prices[-1],
         ),
         in_middle_dead_zone=False,
-        dead_zone_reasoning="The test fixture supplies direct comparison prices and a floor for contract testing.",
-        van_westendorp=bands,
-        strategic_positioning_notes="Synthetic heuristic price hypotheses for offline tests.",
+        dead_zone_reasoning=(
+            "The floor leaves room above it within the supplied listings."
+            if econ.survival_floor_price < prices[-1]
+            else "The supplied listings show no observed standalone price headroom."
+        ),
+        strategic_positioning_notes="These supplied listings support a descriptive price comparison.",
     )
 
 

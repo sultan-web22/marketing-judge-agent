@@ -1,0 +1,219 @@
+{
+  "mode": "report",
+  "model": {
+    "name": "qwen2.5:0.5b",
+    "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "parameter_size": "494.03M",
+    "quantization": "Q4_K_M"
+  },
+  "model_requests": 1,
+  "cases": [
+    {
+      "case": "cast-iron",
+      "rubric": {
+        "direct_stats": [
+          105,
+          194,
+          350
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+        "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+        "claims_to_check": [
+          "warranty",
+          "enamel quality",
+          "capacity",
+          "made-in claims",
+          "installment conversion lift",
+          "verified competitor equivalence"
+        ]
+      },
+      "stages": {
+        "economics": {
+          "status": "completed",
+          "output": {
+            "applied_return_rate_pct": 8.0,
+            "applied_cac": 38.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 67.35,
+            "target_retail_price_with_wholesale": 103.62,
+            "single_unit_contribution_at_floor": -37.99,
+            "order_margin_at_bundle": 74.85,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "report_fixture": {
+          "market": {
+            "recommended_tier": "Mid-Tier / Masstige",
+            "competitor_stats": {
+              "direct_competitor_price_min": 105.0,
+              "direct_competitor_price_median": 194.0,
+              "direct_competitor_price_max": 350.0
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "The reported range includes direct prices above the floor.",
+            "strategic_positioning_notes": "Use the reported direct prices as a small comparison set."
+          },
+          "offer": {
+            "offer_id": "single-oven",
+            "hero_unit_price": 199.0,
+            "ending_style": "Whole Prestige",
+            "per_use_framing": "Single-unit price is $199.00.",
+            "bundle_name": "Single Dutch oven",
+            "bundle_units": 1,
+            "bundle_price": 199.0,
+            "free_shipping_threshold": 199.0,
+            "enable_bnpl": true,
+            "merchandising_rationale": "Lead with one unit. Offer installments for the qualifying checkout."
+          },
+          "stress": {
+            "offer_id": "single-oven",
+            "hero_scenarios": [
+              {
+                "scenario": "Base Case",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 103.77,
+                "net_profit_per_order": 79.31,
+                "net_margin_pct": 43.32,
+                "break_even_roas": 1.56,
+                "passed": true
+              },
+              {
+                "scenario": "Promo Case (15%-20% Off)",
+                "effective_revenue": 155.62,
+                "total_variable_costs": 102.91,
+                "net_profit_per_order": 52.71,
+                "net_margin_pct": 33.87,
+                "break_even_roas": 1.72,
+                "passed": true
+              },
+              {
+                "scenario": "Ad-Spike Case (+30% CAC)",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 115.17,
+                "net_profit_per_order": 67.91,
+                "net_margin_pct": 37.09,
+                "break_even_roas": 1.56,
+                "passed": true
+              }
+            ],
+            "bundle_scenarios": [
+              {
+                "scenario": "Base Case",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 103.77,
+                "net_profit_per_order": 79.31,
+                "net_margin_pct": 43.32,
+                "break_even_roas": 1.56,
+                "passed": true
+              },
+              {
+                "scenario": "Promo Case (15%-20% Off)",
+                "effective_revenue": 155.62,
+                "total_variable_costs": 102.91,
+                "net_profit_per_order": 52.71,
+                "net_margin_pct": 33.87,
+                "break_even_roas": 1.72,
+                "passed": true
+              },
+              {
+                "scenario": "Ad-Spike Case (+30% CAC)",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 115.17,
+                "net_profit_per_order": 67.91,
+                "net_margin_pct": 37.09,
+                "break_even_roas": 1.56,
+                "passed": true
+              }
+            ],
+            "max_safe_discount_pct": 44.7,
+            "overall_passed": true
+          },
+          "decision": {
+            "approved": true,
+            "selected_offer_id": "single-oven",
+            "revision_feedback_for_architect": null,
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "Fixture approval for a passing offer at full price."
+          }
+        },
+        "report": {
+          "status": "completed",
+          "output": {
+            "is_viable": true,
+            "decision_1_hero": {
+              "retail_price_formatted": "$199.00",
+              "price_ending_strategy": "Whole Prestige",
+              "per_use_value_framing": "Single-unit price is $199.00."
+            },
+            "decision_2_bundle": {
+              "is_mandatory_default": false,
+              "bundle_title": "Single Dutch oven",
+              "bundle_units": 1,
+              "bundle_price_formatted": "$199.00",
+              "free_shipping_threshold_formatted": "$199.00",
+              "bnpl_recommendation": "Offer installment payments for the primary cart of $75 or more."
+            },
+            "decision_3_rulebook": {
+              "launch_pricing_tactic": "Full-Price Skimming",
+              "hard_max_discount_ceiling": "0%",
+              "guardrail_warning": "Keep launch discounts at or below 0%. Recheck profitability before changing the offer or increasing acquisition spend."
+            },
+            "executive_summary": "The Bramble Cast-Iron Dutch Oven is a mid-tier product with a direct listing count of 4. The bundle price is set at $199.00, which is modeled to be a reference point. The bundle is designed to be fully priced, with a 100% discount on the single-unit price. The bundle is intended to be used as a standalone product, and the single-unit price is used as a benchmark for comparison.",
+            "unit_economics_health_summary": "The bundle is priced at $199.00, which is modeled to be a reference point. The bundle is designed to be fully priced, with a 100% discount on the single-unit price. The bundle is intended to be used as a standalone product, and the single-unit price is used as a benchmark for comparison.",
+            "single_unit_warning_callout": null,
+            "competitor_positioning_summary": "The Bramble Cast-Iron Dutch Oven is a direct competitor with a reported price range of $105.00 - $350.00. The direct listing count is 4, and the competitor price range is $194.00 - $350.00.",
+            "stress_test_matrix": [
+              {
+                "scenario_label": "Base Case",
+                "net_profit_formatted": "$79.31",
+                "net_margin_formatted": "43.32%",
+                "status_badge": "PASS"
+              },
+              {
+                "scenario_label": "Promo Case (15%-20% Off)",
+                "net_profit_formatted": "$52.71",
+                "net_margin_formatted": "33.87%",
+                "status_badge": "PASS"
+              },
+              {
+                "scenario_label": "Ad-Spike Case (+30% CAC)",
+                "net_profit_formatted": "$67.91",
+                "net_margin_formatted": "37.09%",
+                "status_badge": "PASS"
+              }
+            ],
+            "merchandising_checklist": [
+              "The direct listing count is 4.",
+              "The competitor price range is $194.00 - $350.00.",
+              "The direct listing count is 4.",
+              "The competitor price range is $194.00 - $350.00."
+            ],
+            "assumed_benchmarks_disclosure": [],
+            "no_viable_offer": null
+          },
+          "seconds": 11.826,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "seed_offer_eligible_and_passing": true,
+        "report_approved_price_and_quantity": true,
+        "report_has_three_passing_rows": true
+      }
+    }
+  ]
+}

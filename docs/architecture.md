@@ -30,6 +30,16 @@ Person 1 owns form ingestion, defaults and deterministic financial arithmetic. P
 | Report | Uses the approved bundle quantity, nested competitor statistics, percentage-point display and the inclusive $75 installment threshold. |
 | UI | Uses the shared canonical presets and renders approval or recovery from the final deliverable. |
 
+Market positioning uses the direct listing sample and the operator's inputs. Offer framing
+selects among supported comparison styles, with financial copy rendered in Python.
+`checkout_policy.py` supplies installment eligibility to both the offer and report stages.
+The model writes a compact `ReportNarrativeDraft`, and Python assembles the public decisions
+and stress figures. A narrow text check rejects tested numerical discount claims above the
+approved ceiling. Other narrative claims require the model evaluation rubric.
+
+See [the live evaluation guide](../evals/README.md) for the synthetic dataset, bounded local
+runner and review criteria.
+
 ## Verification milestones
 
 1. Setup acceptance exercises serialized examples with actual schema validators and runs deterministic engine tests locally. Fixture validation alone does not exercise future agent or UI implementations.

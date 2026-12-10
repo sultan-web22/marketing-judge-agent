@@ -3,7 +3,7 @@
 import json
 import logging
 import math
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 from pathlib import Path
 
 from agents.llm_client import call_structured_llm
@@ -44,13 +44,6 @@ def _competitor_stats(raw_input: PricingInput) -> DeterministicCompetitorStats:
     )
 
 
-def _money(value: float, label: str) -> float:
-    amount = Decimal(str(_finite(value, label)))
-    if amount.as_tuple().exponent < -2:
-        amount = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    return float(amount)
-
-
 def run_market_analyst(
     raw_input: PricingInput, unit_economics: UnitEconomicsResult
 ) -> MarketAnalysisOutput:
@@ -73,46 +66,22 @@ def run_market_analyst(
     if parsed.competitor_stats != stats:
         logger.warning("Market model competitor_stats differed from Python-computed values; using canonical stats")
 
-    band_data = parsed.van_westendorp.model_dump()
-    rounded = {
-        key: _money(value, f"{key} band") for key, value in band_data.items()
-    }
-    values = list(rounded.values())
-    if any(value <= 0 for value in values) or not all(
-        left < right for left, right in zip(values, values[1:])
-    ):
-        raise ValueError("Van Westendorp bands must remain positive and strictly ascending to cents")
-    if values[0] <= _money(floor, "survival floor"):
-        raise ValueError("vw_too_cheap must be strictly above the survival floor at cent precision")
-
-    parsed = MarketAnalysisOutput.model_validate(
-        {
-            **parsed.model_dump(),
-            "competitor_stats": stats.model_dump(),
-            "van_westendorp": rounded,
-        }
-    )
-    parsed.validate_against_floor(floor)
-
+    parsed.competitor_stats = stats
     comparison_caveat = (
-        "The inputs do not record comparable unit quantity or price basis, so equivalence of "
-        "the supplied listings cannot be independently confirmed."
+        "This comparison uses the supplied prices. Confirm listing dates, comparable products, "
+        "pack sizes, currency and shipping before treating the prices as equivalent."
     )
-    heuristic_caveat = "These bands are heuristic test points based on a small sample of supplied listings. "
-    parsed.strategic_positioning_notes = (
-        f"{parsed.strategic_positioning_notes.rstrip()} {heuristic_caveat}{comparison_caveat}"
-    ).strip()
-
+    positioning = parsed.strategic_positioning_notes
     if floor >= stats.direct_competitor_price_max:
         parsed.dead_zone_reasoning = (
             f"With a ${floor:.2f} floor and a highest supplied direct listing of "
             f"${stats.direct_competitor_price_max:.2f}, there is no observed standalone price "
             "headroom above the floor. The evidence gap applies across market tiers."
         )
-        # Lack of observed headroom is a distinct condition from a viable but awkward middle tier.
         parsed.in_middle_dead_zone = False
-        parsed.strategic_positioning_notes = (
-            f"{parsed.strategic_positioning_notes.rstrip()} Since supplied listings do not show "
-            "prices above the floor, treat above-floor bands as low-confidence hypotheses."
-        ).strip()
+        positioning = (
+            "Validate buyer response before relying on a standalone price above the supplied range. "
+            "Evaluate proposed bundles on their own cart economics and customer value."
+        )
+    parsed.strategic_positioning_notes = f"{positioning.rstrip()} {comparison_caveat}".strip()
     return parsed

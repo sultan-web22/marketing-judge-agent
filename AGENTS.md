@@ -10,6 +10,8 @@ Use root schemas.py as the contract. Preserve public call signatures. Python own
 
 Follow README.md for environment and checks, and docs/person-2.md for integration contracts. Follow the active task's milestone and ownership assignments.
 
+Use evals/README.md for opt-in model evaluation. Report actual model runs separately from mocked tests, and confirm the local resource budget before loading a model.
+
 # Examples
 Assign a worker to validate offer fixtures, specifying the fixture directory, root model, boundary cases and exact test command.
 

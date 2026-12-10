@@ -24,6 +24,7 @@ def call_structured_llm(system_prompt: str, user_payload: str, schema: Type[T]) 
         completion = client.beta.chat.completions.parse(
             model=model,
             temperature=0.1,
+            max_tokens=1536,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_payload},

@@ -147,33 +147,6 @@ class OfferStressTestReport(BaseModel):
 # Files: agents/market_analyst.py, agents/offer_architect.py, ui/decisions_cards.py
 # ==============================================================================
 
-class VanWestendorpBands(BaseModel):
-    """Willingness-to-pay thresholds (strictly ascending and strictly above Survival Floor)."""
-    vw_too_cheap: float = Field(..., gt=0)
-    vw_bargain: float = Field(..., gt=0)
-    vw_getting_expensive: float = Field(..., gt=0)
-    vw_too_expensive: float = Field(..., gt=0)
-
-    @model_validator(mode="after")
-    def validate_strict_ascending_order(self) -> "VanWestendorpBands":
-        if not (
-            self.vw_too_cheap
-            < self.vw_bargain
-            < self.vw_getting_expensive
-            < self.vw_too_expensive
-        ):
-            raise ValueError("Van Westendorp boundaries must be strictly ascending (<).")
-        return self
-
-    def validate_above_survival_floor(self, survival_floor_price: float) -> None:
-        """FR-09: Enforces that willingness-to-pay thresholds sit strictly above survival_floor_price."""
-        if self.vw_too_cheap <= survival_floor_price:
-            raise ValueError(
-                f"vw_too_cheap ({self.vw_too_cheap}) must be strictly above "
-                f"survival_floor_price ({survival_floor_price})."
-            )
-
-
 class DeterministicCompetitorStats(BaseModel):
     """Computed deterministically in Python code before passing to Agent #1 (NFR-02)."""
     direct_competitor_price_min: float = Field(..., gt=0)
@@ -182,17 +155,12 @@ class DeterministicCompetitorStats(BaseModel):
 
 
 class MarketAnalysisOutput(BaseModel):
-    """LLM Agent #1 output (agents/market_analyst.py)."""
+    """Qualitative positioning supported by the supplied direct competitor prices."""
     recommended_tier: MarketTier
     competitor_stats: DeterministicCompetitorStats
     in_middle_dead_zone: bool
     dead_zone_reasoning: str
-    van_westendorp: VanWestendorpBands
     strategic_positioning_notes: str
-
-    def validate_against_floor(self, survival_floor_price: float) -> None:
-        """FR-09 helper for orchestrator after Agent #1 returns."""
-        self.van_westendorp.validate_above_survival_floor(survival_floor_price)
 
 
 class CandidateOffer(BaseModel):
@@ -397,3 +365,14 @@ class FinalDeliverable(BaseModel):
             if self.no_viable_offer is None:
                 raise ValueError("no_viable_offer is required when is_viable is False.")
         return self
+
+
+class ReportNarrativeDraft(BaseModel):
+    """Model-authored prose. The application supplies the public decisions and figures."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    executive_summary: str = Field(..., min_length=1)
+    unit_economics_health_summary: str = Field(..., min_length=1)
+    competitor_positioning_summary: str = Field(..., min_length=1)
+    merchandising_checklist: List[str] = Field(..., min_length=1)

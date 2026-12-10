@@ -6,15 +6,11 @@ import pytest
 from engines.stress_test import run_stress_test
 
 from schemas import (
-    Decision1HeroPrice,
-    Decision2PrimaryBundle,
-    Decision3LaunchRulebook,
     FinalDeliverable,
     JudgeDecision,
     LaunchTactic,
     PriceEndingStyle,
-    ScenarioName,
-    StressTestTableRow,
+    ReportNarrativeDraft,
 )
 
 # Forbidden internal variable names and raw formula artifacts (NFR-01 / VTR-05)
@@ -22,31 +18,14 @@ FORBIDDEN_INTERNAL_TOKENS = [
     "single_unit_trap",
     "minimum_viable_cart_aov",
     "survival_floor_price",
-    "vw_too_cheap",
-    "vw_bargain",
-    "vw_getting_expensive",
-    "vw_too_expensive",
+    "direct_competitor_price_min",
+    "direct_competitor_price_median",
+    "direct_competitor_price_max",
     "offer_trap_violator",
     "0.029",
     "applied_return_rate",
     "applied_cac",
 ]
-
-
-def _stress_rows() -> list[StressTestTableRow]:
-    return [
-        StressTestTableRow(
-            scenario_label=scenario.value,
-            net_profit_formatted="$8.84",
-            net_margin_formatted="20.3%",
-            status_badge="PASS",
-        )
-        for scenario in (
-            ScenarioName.BASE_CASE,
-            ScenarioName.PROMO_CASE,
-            ScenarioName.AD_SPIKE_CASE,
-        )
-    ]
 
 
 # ==============================================================================
@@ -282,21 +261,31 @@ def test_orchestrator_bounds_malformed_or_refused_proposals(
 # VTR-05: INFORMATION MASKING LEAK TESTS (Agent #4 - Report Writer)
 # ==============================================================================
 
+@pytest.mark.parametrize(
+    ("bundle_price", "stale_bnpl", "expected_installments"),
+    [(74.99, True, False), (75.00, False, True)],
+)
 def test_report_writer_masks_all_internal_variables(
     trapped_consumable_input,
     trapped_consumable_unit_econ,
     trapped_consumable_market,
     valid_and_invalid_candidates,
-    mixed_stress_test_reports,
+    bundle_price,
+    stale_bnpl,
+    expected_installments,
 ):
     """
     VTR-05 / NFR-01: Serialized FinalDeliverable must never expose internal state
-    variable names, raw Van Westendorp field keys, or rejected offer IDs.
+    variable names, raw competitor field keys, or rejected offer IDs.
     """
     from agents.report_writer import run_report_writer
 
-    approved_offer = valid_and_invalid_candidates.candidates[1]
-    approved_report = mixed_stress_test_reports[1]
+    approved_offer = valid_and_invalid_candidates.candidates[1].model_copy(
+        update={"bundle_price": bundle_price, "enable_bnpl": stale_bnpl}
+    )
+    approved_report = run_stress_test(
+        approved_offer, trapped_consumable_input, trapped_consumable_unit_econ
+    )
     verdict = JudgeDecision(
         approved=True,
         selected_offer_id="offer_approved_3pack",
@@ -307,38 +296,20 @@ def test_report_writer_masks_all_internal_variables(
     )
 
     # Simulate an LLM leaking raw variable names into its draft text
-    leaky_llm_draft = FinalDeliverable(
-        decision_1_hero=Decision1HeroPrice(
-            retail_price_formatted="$17.99",
-            price_ending_strategy=PriceEndingStyle.CHARM_99,
-            per_use_value_framing="$1.12 per serving",
-        ),
-        decision_2_bundle=Decision2PrimaryBundle(
-            is_mandatory_default=True,
-            bundle_title="3-Bottle Cold Brew Starter Pack",
-            bundle_units=3,
-            bundle_price_formatted="$44.99",
-            free_shipping_threshold_formatted="$40.00",
-            bnpl_recommendation="Disable BNPL for carts under $75.",
-        ),
-        decision_3_rulebook=Decision3LaunchRulebook(
-            launch_pricing_tactic=LaunchTactic.FULL_PRICE_SKIMMING,
-            hard_max_discount_ceiling="15%",
-            guardrail_warning="Never discount beyond 15% on paid social traffic.",
-        ),
+    leaky_llm_draft = ReportNarrativeDraft(
         executive_summary="Because single_unit_trap is True and survival_floor_price is $16.50, sell the 3-pack.",
         unit_economics_health_summary=(
             "Cart must clear minimum_viable_cart_aov of $34.00 after 0.029 fees. "
             "The raw gateway fee is 2.90%."
         ),
-        single_unit_warning_callout="Warning: single_unit_trap triggered; offer_trap_violator was rejected.",
-        competitor_positioning_summary="Priced between vw_too_cheap ($16.51) and vw_too_expensive ($24.00).",
-        stress_test_matrix=_stress_rows(),
-        merchandising_checklist=["Highlight $1.12 per serving on product page."],
-        assumed_benchmarks_disclosure=[],
+        competitor_positioning_summary=(
+            "The direct_competitor_price_min, direct_competitor_price_median and "
+            "direct_competitor_price_max describe the supplied listings."
+        ),
+        merchandising_checklist=["Display the quantity instead of naming offer_trap_violator."],
     )
 
-    with patch("agents.report_writer._invoke_report_llm", return_value=leaky_llm_draft):
+    with patch("agents.report_writer.call_structured_llm", return_value=leaky_llm_draft) as request:
         final_output = run_report_writer(
             raw_input=trapped_consumable_input,
             unit_economics=trapped_consumable_unit_econ,
@@ -348,11 +319,22 @@ def test_report_writer_masks_all_internal_variables(
             judge_verdict=verdict,
         )
 
+    requested_schema = request.call_args.args[2]
+    assert requested_schema is ReportNarrativeDraft
+    assert set(requested_schema.model_json_schema()["properties"]) == {
+        "executive_summary",
+        "unit_economics_health_summary",
+        "competitor_positioning_summary",
+        "merchandising_checklist",
+    }
     serialized = final_output.model_dump_json()
     for token in FORBIDDEN_INTERNAL_TOKENS:
         assert token not in serialized, f"Leaked internal token in FinalDeliverable: {token}"
     assert "2.90%" not in final_output.unit_economics_health_summary
     assert final_output.decision_2_bundle.bundle_units == approved_offer.bundle_units
+    assert final_output.decision_2_bundle.bundle_price_formatted == f"${bundle_price:.2f}"
+    guidance = final_output.decision_2_bundle.bnpl_recommendation.lower()
+    assert ("offer installment" in guidance) is expected_installments
     rendered_ceiling = final_output.decision_3_rulebook.hard_max_discount_ceiling
     assert Decimal(rendered_ceiling.removesuffix("%")) == Decimal("15.375")
     for row, scenario in zip(
@@ -376,7 +358,14 @@ def test_malformed_provider_response_surfaces_as_pricing_inference_error(
 
     from orchestrator import PricingInferenceError, run_pricing_pipeline
 
-    transport = MockTransport(lambda request: Response(200, json=provider_body))
+    def respond(request):
+        import json
+
+        payload = json.loads(request.content)
+        assert payload["max_tokens"] == 1536
+        return Response(200, json=provider_body)
+
+    transport = MockTransport(respond)
     with OpenAI(
         base_url="http://offline.test/v1",
         api_key="offline-test",
@@ -385,3 +374,49 @@ def test_malformed_provider_response_surfaces_as_pricing_inference_error(
         monkeypatch.setattr("agents.llm_client.get_llm_client", lambda: (client, "offline-test"))
         with pytest.raises(PricingInferenceError, match="Market analysis could not be completed"):
             run_pricing_pipeline(nile_roast_input)
+
+
+@pytest.mark.parametrize(
+    ("claim", "rejected"),
+    [
+        ("A 100% discount is available.", True),
+        ("Use a discount of 100%.", True),
+        ("The offer passes Promo Case (15%-20% Off).", False),
+    ],
+)
+def test_report_rejects_narrative_discount_above_approved_limit(
+    trapped_consumable_input,
+    trapped_consumable_unit_econ,
+    trapped_consumable_market,
+    valid_and_invalid_candidates,
+    claim,
+    rejected,
+):
+    from agents.report_writer import run_report_writer
+
+    offer = valid_and_invalid_candidates.candidates[1]
+    stress = run_stress_test(offer, trapped_consumable_input, trapped_consumable_unit_econ)
+    decision = JudgeDecision(
+        approved=True, selected_offer_id=offer.offer_id,
+        launch_tactic_name=LaunchTactic.FULL_PRICE_SKIMMING,
+        approved_max_discount_ceiling_pct=0, judge_reasoning="Use full price.",
+    )
+    draft = ReportNarrativeDraft(
+        executive_summary=claim,
+        unit_economics_health_summary="The tested checkout clears the modeled costs.",
+        competitor_positioning_summary="Review the supplied comparison set.",
+        merchandising_checklist=["Display the cart quantity."],
+    )
+    with patch("agents.report_writer._invoke_report_llm", return_value=draft):
+        if rejected:
+            with pytest.raises(ValueError, match="approved discount ceiling"):
+                run_report_writer(
+                    trapped_consumable_input, trapped_consumable_unit_econ,
+                    trapped_consumable_market, offer, stress, decision,
+                )
+        else:
+            result = run_report_writer(
+                trapped_consumable_input, trapped_consumable_unit_econ,
+                trapped_consumable_market, offer, stress, decision,
+            )
+            assert result.executive_summary == claim

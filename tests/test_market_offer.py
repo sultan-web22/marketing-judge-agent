@@ -22,12 +22,18 @@ from schemas import (
     OfferArchitectOutput,
     PricingInput,
     UnitEconomicsResult,
-    VanWestendorpBands,
 )
 
 
 FIXTURES = Path(__file__).parent / "fixtures" / "market_offer"
 PROMPTS = Path(__file__).parents[1] / "prompts"
+MARKET_FIELDS = {
+    "recommended_tier",
+    "competitor_stats",
+    "in_middle_dead_zone",
+    "dead_zone_reasoning",
+    "strategic_positioning_notes",
+}
 
 
 def load_fixture(name: str) -> dict:
@@ -57,11 +63,10 @@ def nontrapped_economics() -> UnitEconomicsResult:
     )
 
 
-def test_market_and_offer_fixtures_validate_and_market_is_above_floor() -> None:
+def test_market_and_offer_fixtures_validate() -> None:
     market = MarketAnalysisOutput.model_validate(load_fixture("market_analysis.json"))
     offers = OfferArchitectOutput.model_validate(load_fixture("offer_candidates.json"))
 
-    market.validate_against_floor(9.99)
     assert market.competitor_stats == DeterministicCompetitorStats(
         direct_competitor_price_min=4.5,
         direct_competitor_price_median=5.0,
@@ -69,38 +74,23 @@ def test_market_and_offer_fixtures_validate_and_market_is_above_floor() -> None:
     )
     assert len(offers.candidates) == 2
     assert "no observed standalone price headroom" in market.dead_zone_reasoning
-    assert "low confidence" in market.strategic_positioning_notes
 
 
 def test_market_prompt_example_matches_root_schema_and_stated_economics() -> None:
-    example = MarketAnalysisOutput.model_validate(
-        load_first_fenced_json("market_analyst.md")
-    )
-    # The prompt's illustrative input states a $21 floor and direct prices 19, 24, 32.
-    example.validate_against_floor(21.0)
+    response = load_first_fenced_json("market_analyst.md")
+    assert set(response) == MARKET_FIELDS
+    example = MarketAnalysisOutput.model_validate(response)
     assert example.competitor_stats.direct_competitor_price_min == 19.0
     assert example.competitor_stats.direct_competitor_price_median == 24.0
     assert example.competitor_stats.direct_competitor_price_max == 32.0
 
 
-def test_offer_prompt_example_matches_root_schema_and_stated_economics(
-    unit_econ_nile: UnitEconomicsResult,
-) -> None:
-    # Prompt sample economics: floor=$12, cart minimum=$27, engine recommendation=2.
-    prompt_economics = unit_econ_nile.model_copy(
-        update={
-            "survival_floor_price": 12.0,
-            "minimum_viable_cart_aov": 27.0,
-            "recommended_min_bundle_units": 2,
-        }
-    )
-    example = OfferArchitectOutput.model_validate(
-        load_first_fenced_json("offer_architect.md")
-    )
-    assert len(example.candidates) == 2
-    for candidate in example.candidates:
-        assert candidate.check_economics(prompt_economics) == []
-        assert candidate.bundle_units >= prompt_economics.recommended_min_bundle_units
+def test_offer_runtime_prompt_uses_current_inputs_without_fixed_example_prices() -> None:
+    prompt = (PROMPTS / "offer_architect.md").read_text()
+    assert "revision_feedback" in prompt
+    assert "recommended_min_bundle_units" in prompt
+    assert "14.99" not in prompt
+    assert "```json" not in prompt
 
 
 def test_both_saved_offer_candidates_clear_floor_and_aov_including_equality(
@@ -125,18 +115,11 @@ def test_both_saved_offer_candidates_clear_floor_and_aov_including_equality(
     assert at_minimum.check_economics(unit_econ_nile) == []
 
 
-def test_market_contract_rejects_unordered_or_below_floor_bands() -> None:
-    with pytest.raises(ValidationError, match="strictly ascending"):
-        VanWestendorpBands(
-            vw_too_cheap=10.0,
-            vw_bargain=10.0,
-            vw_getting_expensive=15.0,
-            vw_too_expensive=20.0,
-        )
-
+def test_market_provider_schema_exposes_only_supported_market_fields() -> None:
+    schema = MarketAnalysisOutput.model_json_schema()
+    assert set(schema["properties"]) == set(schema["required"]) == MARKET_FIELDS
     market = MarketAnalysisOutput.model_validate(load_fixture("market_analysis.json"))
-    with pytest.raises(ValueError, match="strictly above"):
-        market.validate_against_floor(10.5)
+    assert set(market.model_dump(mode="json")) == MARKET_FIELDS
 
 
 def test_trap_partition_keeps_eligible_bundle_and_rejects_insufficient_order(
@@ -336,32 +319,31 @@ def test_market_entrypoint_overwrites_forged_stats_and_keeps_prompt_separate(
     )
 
 
-@pytest.mark.parametrize(
-    "bands",
-    [
-        {"vw_too_cheap": 10, "vw_bargain": 10, "vw_getting_expensive": 15, "vw_too_expensive": 20},
-        {"vw_too_cheap": 10, "vw_bargain": 12, "vw_getting_expensive": 11, "vw_too_expensive": 20},
-        {"vw_too_cheap": 10, "vw_bargain": 12, "vw_getting_expensive": 15, "vw_too_expensive": float("inf")},
-        {"vw_too_cheap": 10.001, "vw_bargain": 10.004, "vw_getting_expensive": 15, "vw_too_expensive": 20},
-        {"vw_too_cheap": 9.99, "vw_bargain": 10.50, "vw_getting_expensive": 15, "vw_too_expensive": 20},
-    ],
-)
-def test_market_entrypoint_rejects_invalid_or_cent_collapsed_bands(
+@pytest.mark.parametrize("price", [float("inf"), float("nan")])
+def test_market_entrypoint_rejects_nonfinite_competitor_prices_before_inference(
     monkeypatch: pytest.MonkeyPatch,
     nile_roast_input: PricingInput,
     unit_econ_nile: UnitEconomicsResult,
-    bands: dict[str, float],
+    price: float,
 ) -> None:
     import agents.market_analyst as market_agent
 
-    response = _market_response(van_westendorp=bands)
-    monkeypatch.setattr(market_agent, "call_structured_llm", lambda *_: response)
-    with pytest.raises((ValidationError, ValueError)):
-        market_agent.run_market_analyst(nile_roast_input, unit_econ_nile)
+    competing_offers = [
+        nile_roast_input.direct_competitors[0].model_copy(update={"price": price}),
+        *nile_roast_input.direct_competitors[1:],
+    ]
+    invalid_input = nile_roast_input.model_copy(update={"direct_competitors": competing_offers})
+
+    def unexpected_call(*_args):
+        pytest.fail("Invalid input must be rejected before inference")
+
+    monkeypatch.setattr(market_agent, "call_structured_llm", unexpected_call)
+    with pytest.raises(ValueError, match="finite"):
+        market_agent.run_market_analyst(invalid_input, unit_econ_nile)
 
 
 @pytest.mark.parametrize("floor", [5.75, 6.25])
-def test_market_floor_at_or_above_market_max_is_explicit_low_confidence(
+def test_market_floor_at_or_above_market_max_uses_observed_headroom(
     monkeypatch: pytest.MonkeyPatch,
     nile_roast_input: PricingInput,
     unit_econ_nile: UnitEconomicsResult,
@@ -371,19 +353,16 @@ def test_market_floor_at_or_above_market_max_is_explicit_low_confidence(
 
     high_floor_econ = unit_econ_nile.model_copy(update={"survival_floor_price": floor})
     response = _market_response(
-        van_westendorp={
-            "vw_too_cheap": floor + 0.01,
-            "vw_bargain": floor + 1.0,
-            "vw_getting_expensive": floor + 2.0,
-            "vw_too_expensive": floor + 3.0,
-        },
-        dead_zone_reasoning="The supplied sample is small.",
-        strategic_positioning_notes="These are hypotheses.",
+        in_middle_dead_zone=True,
+        dead_zone_reasoning="The standalone market comfortably clears the floor.",
+        strategic_positioning_notes="Price the carton on its supplied product facts.",
     )
     monkeypatch.setattr(market_agent, "call_structured_llm", lambda *_: response)
     result = market_agent.run_market_analyst(nile_roast_input, high_floor_econ)
+    assert not result.in_middle_dead_zone
     assert "no observed standalone price headroom" in result.dead_zone_reasoning
-    assert "low-confidence hypotheses" in result.strategic_positioning_notes
+    assert f"${floor:.2f}" in result.dead_zone_reasoning
+    assert "$5.75" in result.dead_zone_reasoning
 
 
 @pytest.mark.parametrize("response", [None, {"recommended_tier": "not-a-tier"}, {"candidates": []}])
@@ -464,13 +443,74 @@ def test_offer_entrypoint_payload_and_inclusive_bnpl_threshold(
     assert payload["raw_input"] == nile_roast_input.model_dump(mode="json")
     assert payload["unit_economics"] == unit_econ_nile.model_dump(mode="json")
     assert payload["market_analysis"] == market.model_dump(mode="json")
+    assert set(payload["market_analysis"]) == MARKET_FIELDS
     assert payload["revision_feedback"] is None
-    assert "$75.00" in payload["bnpl_policy"] and "including exactly" in payload["bnpl_policy"].lower()
+    assert "$75.00" in payload["bnpl_policy"]
     assert captured["prompt"] != json.dumps(payload, indent=2)
     assert [offer.enable_bnpl for offer in output.candidates] == [False, True]
     assert "per serving" not in output.candidates[0].per_use_framing
     assert "9-unit bundle" in output.candidates[0].per_use_framing
     assert "12-unit bundle" in output.candidates[1].per_use_framing
+
+
+@pytest.mark.parametrize(
+    ("style", "bundle_price", "expected_copy", "reports_savings"),
+    [
+        ("bundle_unit_price", 49.99, "$5.55 per unit", False),
+        ("bundle_savings", 49.99, "$48.92", True),
+        ("bundle_savings", 110.00, "$12.22 per unit", False),
+    ],
+)
+def test_offer_entrypoint_renders_model_selected_framing_from_validated_prices(
+    monkeypatch: pytest.MonkeyPatch,
+    nile_roast_input: PricingInput,
+    unit_econ_nile: UnitEconomicsResult,
+    style: str,
+    bundle_price: float,
+    expected_copy: str,
+    reports_savings: bool,
+) -> None:
+    import agents.offer_architect as offer_agent
+
+    market = MarketAnalysisOutput.model_validate(load_fixture("market_analysis.json"))
+    candidate = _offer_candidate("styled", bundle=bundle_price, threshold=bundle_price)
+    candidate["per_use_framing"] = style
+    response = _offer_response(candidate, _offer_candidate("comparison", units=12, bundle=54.99))
+    monkeypatch.setattr(offer_agent, "call_structured_llm", lambda *_: response)
+
+    output = offer_agent.run_offer_architect(nile_roast_input, unit_econ_nile, market)
+    copy = output.candidates[0].per_use_framing
+
+    assert expected_copy in copy
+    assert ("below the total" in copy.lower()) is reports_savings
+
+
+def test_recommended_quantity_adds_guidance_without_overriding_offer_economics(
+    monkeypatch: pytest.MonkeyPatch,
+    nile_roast_input: PricingInput,
+    unit_econ_nile: UnitEconomicsResult,
+) -> None:
+    import agents.offer_architect as offer_agent
+
+    market = MarketAnalysisOutput.model_validate(load_fixture("market_analysis.json"))
+    econ = unit_econ_nile.model_copy(update={"recommended_min_bundle_units": 3})
+    response = _offer_response(*[
+        _offer_candidate(f"case-{units}", units=units)
+        for units in [2, 3, 4]
+    ])
+    monkeypatch.setattr(offer_agent, "call_structured_llm", lambda *_: response)
+
+    output = offer_agent.run_offer_architect(nile_roast_input, econ, market)
+    eligible, rejected = output.partition_candidates(econ)
+
+    assert not rejected
+    assert [candidate.bundle_units for candidate in eligible] == [2, 3, 4]
+    original = response["candidates"][0]["merchandising_rationale"]
+    assert eligible[1].merchandising_rationale == original
+    for candidate in [eligible[0], eligible[2]]:
+        assert candidate.merchandising_rationale.startswith(original)
+        guidance = candidate.merchandising_rationale.removeprefix(original)
+        assert "3" in guidance and str(candidate.bundle_units) in guidance
 
 
 @pytest.mark.parametrize(
@@ -714,6 +754,7 @@ def test_real_market_offer_stress_and_judge_use_only_partition_survivor(
     )
     assert verdict.approved and verdict.selected_offer_id == "trapped-value-case"
     payload = judge_payloads[0]
+    assert set(payload["market_analysis"]) == MARKET_FIELDS
     assert [row["candidate"]["offer_id"] for row in payload["eligible_offers"]] == [
         "trapped-value-case"
     ]

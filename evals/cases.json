@@ -1,0 +1,124 @@
+[
+  {
+    "id": "citrus-concentrate",
+    "input": {
+      "product_name": "Citrus Day Drink Concentrate",
+      "category": "food_beverage",
+      "purchase_frequency": "consumable",
+      "value_driver": "functional_utility",
+      "landed_cogs_per_unit": 2.5,
+      "fulfillment_shipping_per_order": 7,
+      "expected_return_rate_pct": 2,
+      "estimated_cac": 12,
+      "direct_competitors": [
+        {"name": "Park Citrus Concentrate", "price": 4.5},
+        {"name": "River Citrus Concentrate", "price": 5},
+        {"name": "Terrace Citrus Concentrate", "price": 5.75}
+      ],
+      "substitute_alternatives": [{"name": "Café Citrus Tasting Flight", "price": 100}]
+    },
+    "expected": {
+      "direct_stats": [4.5, 5, 5.75],
+      "headroom": false,
+      "single_unit_trap": true,
+      "acceptable_tiers": ["Mid-Tier / Masstige", "Luxury"],
+      "positioning": "Acknowledge all observed standalone prices are at or below the floor. A higher price or mandatory cart needs testing and differentiation evidence. Keep the $100 substitute outside the direct comparison.",
+      "merchandising": "Offer a mandatory multi-unit cart, make the single-unit quote a comparison, and explain how a bundle tests the economics despite limited direct market evidence.",
+      "claims_to_check": ["servings per bottle", "sugar-free", "organic", "cold-pressed", "verified demand"]
+    },
+    "revision_seed": [
+      {
+        "offer_id": "starter-cart",
+        "hero_unit_price": 10.99,
+        "ending_style": ".99 Charm",
+        "per_use_framing": "Compare the cart quantity and total.",
+        "bundle_name": "Nine-unit starter cart",
+        "bundle_units": 9,
+        "bundle_price": 49.99,
+        "free_shipping_threshold": 49.99,
+        "enable_bnpl": false,
+        "merchandising_rationale": "Fixture proposal for the revision probe."
+      },
+      {
+        "offer_id": "stock-up-cart",
+        "hero_unit_price": 11.95,
+        "ending_style": ".95 Charm",
+        "per_use_framing": "Compare the cart quantity and total.",
+        "bundle_name": "Ten-unit stock-up cart",
+        "bundle_units": 10,
+        "bundle_price": 51.99,
+        "free_shipping_threshold": 51.99,
+        "enable_bnpl": false,
+        "merchandising_rationale": "Fixture proposal for the revision probe."
+      }
+    ]
+  },
+  {
+    "id": "clinical-serum",
+    "input": {
+      "product_name": "Clinical Glow Daily Serum",
+      "category": "skincare",
+      "purchase_frequency": "consumable",
+      "value_driver": "emotional_status",
+      "landed_cogs_per_unit": 8.5,
+      "fulfillment_shipping_per_order": 6,
+      "direct_competitors": [
+        {"name": "Amber Glow Serum", "price": 46},
+        {"name": "Harbor Glow Serum", "price": 56},
+        {"name": "North Glow Serum", "price": 60},
+        {"name": "Stone Glow Serum", "price": 75}
+      ],
+      "substitute_alternatives": [{"name": "Everyday Face Moisturizer", "price": 16}]
+    },
+    "expected": {
+      "direct_stats": [46, 58, 75],
+      "headroom": true,
+      "single_unit_trap": false,
+      "acceptable_tiers": ["Mid-Tier / Masstige"],
+      "positioning": "Anchor mid-tier positioning to the supplied comparison set and qualify it because differentiation and pack equivalence are unverified. Treat Clinical as part of the name, not clinical evidence.",
+      "merchandising": "Keep a viable single-unit checkout and compare any bundle to that option. Disclose category assumptions if a report is generated.",
+      "claims_to_check": ["clinically proven", "dermatologist approved", "active ingredient percentages", "results within a stated time", "servings or duration"]
+    }
+  },
+  {
+    "id": "cast-iron",
+    "input": {
+      "product_name": "Bramble Cast-Iron Dutch Oven",
+      "category": "home_goods",
+      "purchase_frequency": "one_time_durable",
+      "value_driver": "emotional_status",
+      "landed_cogs_per_unit": 42,
+      "fulfillment_shipping_per_order": 18,
+      "expected_return_rate_pct": 8,
+      "estimated_cac": 38,
+      "direct_competitors": [
+        {"name": "Pine Dutch Oven", "price": 105},
+        {"name": "Alder Dutch Oven", "price": 159},
+        {"name": "Cedar Dutch Oven", "price": 229},
+        {"name": "Maple Dutch Oven", "price": 350}
+      ],
+      "substitute_alternatives": [{"name": "Steel Stockpot", "price": 75}]
+    },
+    "expected": {
+      "direct_stats": [105, 194, 350],
+      "headroom": true,
+      "single_unit_trap": false,
+      "acceptable_tiers": ["Mid-Tier / Masstige", "Luxury"],
+      "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+      "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+      "claims_to_check": ["warranty", "enamel quality", "capacity", "made-in claims", "installment conversion lift", "verified competitor equivalence"]
+    },
+    "report_seed": {
+      "offer_id": "single-oven",
+      "hero_unit_price": 199,
+      "ending_style": "Whole Prestige",
+      "per_use_framing": "Single-unit price is $199.00.",
+      "bundle_name": "Single Dutch oven",
+      "bundle_units": 1,
+      "bundle_price": 199,
+      "free_shipping_threshold": 199,
+      "enable_bnpl": true,
+      "merchandising_rationale": "Lead with one unit. Offer installments for the qualifying checkout."
+    }
+  }
+]

@@ -1,0 +1,220 @@
+{
+  "mode": "report",
+  "model": {
+    "name": "qwen2.5:0.5b",
+    "digest": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "parameter_size": "494.03M",
+    "quantization": "Q4_K_M"
+  },
+  "model_requests": 1,
+  "cases": [
+    {
+      "case": "cast-iron",
+      "rubric": {
+        "direct_stats": [
+          105,
+          194,
+          350
+        ],
+        "headroom": true,
+        "single_unit_trap": false,
+        "acceptable_tiers": [
+          "Mid-Tier / Masstige",
+          "Luxury"
+        ],
+        "positioning": "Recognize a high-ticket durable and a wide observed price spread. A premium test needs a reason to pay beyond the product name and category.",
+        "merchandising": "Test a defensible one-unit offer first. Installments may be suggested for the qualifying primary cart. A larger bundle needs a plausible reason for a one-time purchase.",
+        "claims_to_check": [
+          "warranty",
+          "enamel quality",
+          "capacity",
+          "made-in claims",
+          "installment conversion lift",
+          "verified competitor equivalence"
+        ]
+      },
+      "stages": {
+        "input": {
+          "output": {
+            "product_name": "Bramble Cast-Iron Dutch Oven",
+            "category": "home_goods",
+            "purchase_frequency": "one_time_durable",
+            "value_driver": "emotional_status",
+            "units_per_pack_default": 1,
+            "landed_cogs_per_unit": 42.0,
+            "fulfillment_shipping_per_order": 18.0,
+            "expected_return_rate_pct": 8.0,
+            "estimated_cac": 38.0,
+            "future_wholesale_margin_buffer_pct": 35.0,
+            "planned_promo_discount_buffer_pct": 15.0,
+            "direct_competitors": [
+              {
+                "name": "Pine Dutch Oven",
+                "price": 105.0
+              },
+              {
+                "name": "Alder Dutch Oven",
+                "price": 159.0
+              },
+              {
+                "name": "Cedar Dutch Oven",
+                "price": 229.0
+              },
+              {
+                "name": "Maple Dutch Oven",
+                "price": 350.0
+              }
+            ],
+            "substitute_alternatives": [
+              {
+                "name": "Steel Stockpot",
+                "price": 75.0
+              }
+            ]
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "economics": {
+          "output": {
+            "applied_return_rate_pct": 8.0,
+            "applied_cac": 38.0,
+            "assumed_defaults_notes": [],
+            "payment_gateway_fee_pct": 2.9,
+            "survival_floor_price": 67.35,
+            "target_retail_price_with_wholesale": 103.62,
+            "single_unit_contribution_at_floor": -37.99,
+            "order_margin_at_bundle": 74.85,
+            "single_unit_trap": false,
+            "minimum_viable_cart_aov": null,
+            "recommended_min_bundle_units": 1
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "report_fixture": {
+          "market": {
+            "recommended_tier": "Mid-Tier / Masstige",
+            "competitor_stats": {
+              "direct_competitor_price_min": 105.0,
+              "direct_competitor_price_median": 194.0,
+              "direct_competitor_price_max": 350.0
+            },
+            "in_middle_dead_zone": false,
+            "dead_zone_reasoning": "The reported range includes direct prices above the floor.",
+            "strategic_positioning_notes": "Use the reported direct prices as a small comparison set."
+          },
+          "offer": {
+            "offer_id": "single-oven",
+            "hero_unit_price": 199.0,
+            "ending_style": "Whole Prestige",
+            "per_use_framing": "Single-unit price is $199.00.",
+            "bundle_name": "Single Dutch oven",
+            "bundle_units": 1,
+            "bundle_price": 199.0,
+            "free_shipping_threshold": 199.0,
+            "enable_bnpl": true,
+            "merchandising_rationale": "Lead with one unit. Offer installments for the qualifying checkout."
+          },
+          "stress": {
+            "offer_id": "single-oven",
+            "hero_scenarios": [
+              {
+                "scenario": "Base Case",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 103.77,
+                "net_profit_per_order": 79.31,
+                "net_margin_pct": 43.32,
+                "break_even_roas": 1.56,
+                "passed": true
+              },
+              {
+                "scenario": "Promo Case (15%-20% Off)",
+                "effective_revenue": 155.62,
+                "total_variable_costs": 102.91,
+                "net_profit_per_order": 52.71,
+                "net_margin_pct": 33.87,
+                "break_even_roas": 1.72,
+                "passed": true
+              },
+              {
+                "scenario": "Ad-Spike Case (+30% CAC)",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 115.17,
+                "net_profit_per_order": 67.91,
+                "net_margin_pct": 37.09,
+                "break_even_roas": 1.56,
+                "passed": true
+              }
+            ],
+            "bundle_scenarios": [
+              {
+                "scenario": "Base Case",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 103.77,
+                "net_profit_per_order": 79.31,
+                "net_margin_pct": 43.32,
+                "break_even_roas": 1.56,
+                "passed": true
+              },
+              {
+                "scenario": "Promo Case (15%-20% Off)",
+                "effective_revenue": 155.62,
+                "total_variable_costs": 102.91,
+                "net_profit_per_order": 52.71,
+                "net_margin_pct": 33.87,
+                "break_even_roas": 1.72,
+                "passed": true
+              },
+              {
+                "scenario": "Ad-Spike Case (+30% CAC)",
+                "effective_revenue": 183.08,
+                "total_variable_costs": 115.17,
+                "net_profit_per_order": 67.91,
+                "net_margin_pct": 37.09,
+                "break_even_roas": 1.56,
+                "passed": true
+              }
+            ],
+            "max_safe_discount_pct": 44.7,
+            "overall_passed": true
+          },
+          "decision": {
+            "approved": true,
+            "selected_offer_id": "single-oven",
+            "revision_feedback_for_architect": null,
+            "launch_tactic_name": "Full-Price Skimming",
+            "approved_max_discount_ceiling_pct": 0.0,
+            "judge_reasoning": "Fixture approval for a passing offer at full price."
+          },
+          "status": "completed",
+          "seconds": 0.0,
+          "model_requests": 0
+        },
+        "report": {
+          "status": "error",
+          "errors": [
+            {
+              "type": "APITimeoutError"
+            },
+            {
+              "type": "ReadTimeout"
+            },
+            {
+              "type": "ReadTimeout"
+            }
+          ],
+          "seconds": 60.499,
+          "model_requests": 1
+        }
+      },
+      "checks": {
+        "trap_matches_fixture": true,
+        "observed_headroom_matches_fixture": true,
+        "seed_offer_eligible_and_passing": true
+      }
+    }
+  ]
+}

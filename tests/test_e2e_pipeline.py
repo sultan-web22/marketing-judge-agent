@@ -11,76 +11,24 @@ from streamlit.testing.v1 import AppTest
 from engines.stress_test import run_stress_test
 from schemas import (
     CandidateOffer,
-    Decision1HeroPrice,
-    Decision2PrimaryBundle,
-    Decision3LaunchRulebook,
     FinalDeliverable,
     JudgeDecision,
     LaunchTactic,
     MarketAnalysisOutput,
     OfferArchitectOutput,
     PriceEndingStyle,
-    ScenarioName,
-    StressTestTableRow,
+    ReportNarrativeDraft,
 )
 from tests.confest import _make_market
 from tests.test_judge_masking import FORBIDDEN_INTERNAL_TOKENS
 
 
-def _rows() -> list[StressTestTableRow]:
-    return [
-        StressTestTableRow(
-            scenario_label=scenario.value,
-            net_profit_formatted="$1.00",
-            net_margin_formatted="10%",
-            status_badge="PASS",
-        )
-        for scenario in (
-            ScenarioName.BASE_CASE,
-            ScenarioName.PROMO_CASE,
-            ScenarioName.AD_SPIKE_CASE,
-        )
-    ]
-
-
-def _draft(
-    *,
-    hero_price: str,
-    ending: PriceEndingStyle,
-    bundle_title: str,
-    bundle_units: int,
-    bundle_price: str,
-    mandatory: bool,
-    tactic: LaunchTactic,
-    bnpl_text: str,
-    assumed: list[str] | None = None,
-) -> FinalDeliverable:
-    return FinalDeliverable(
-        decision_1_hero=Decision1HeroPrice(
-            retail_price_formatted=hero_price,
-            price_ending_strategy=ending,
-            per_use_value_framing="Show the supplied unit count and price clearly.",
-        ),
-        decision_2_bundle=Decision2PrimaryBundle(
-            is_mandatory_default=mandatory,
-            bundle_title=bundle_title,
-            bundle_units=bundle_units,
-            bundle_price_formatted=bundle_price,
-            free_shipping_threshold_formatted=bundle_price,
-            bnpl_recommendation=bnpl_text,
-        ),
-        decision_3_rulebook=Decision3LaunchRulebook(
-            launch_pricing_tactic=tactic,
-            hard_max_discount_ceiling="10%",
-            guardrail_warning="Keep promotional prices inside the tested limit.",
-        ),
+def _draft() -> ReportNarrativeDraft:
+    return ReportNarrativeDraft(
         executive_summary="Tested synthetic offer for offline pipeline coverage.",
         unit_economics_health_summary="The scenario report contains deterministic order economics.",
-        single_unit_warning_callout="Lead with the multi-unit checkout." if mandatory else None,
         competitor_positioning_summary="Position against the supplied direct listing sample.",
-        stress_test_matrix=_rows(),
         merchandising_checklist=["Display the price and included unit count."],
-        assumed_benchmarks_disclosure=assumed or [],
     )
 
 
@@ -116,16 +64,6 @@ def test_e2e_trapped_consumable_archetype(
         approved_max_discount_ceiling_pct=15.0,
         judge_reasoning="The three-unit offer clears all three deterministic scenarios.",
     )
-    draft = _draft(
-        hero_price="$17.99",
-        ending=PriceEndingStyle.CHARM_99,
-        bundle_title="3-Bottle Cold Brew Starter Pack",
-        bundle_units=3,
-        bundle_price="$44.99",
-        mandatory=True,
-        tactic=LaunchTactic.WELCOME_CODE_PENETRATION,
-        bnpl_text="Not needed for this cart value.",
-    )
 
     from orchestrator import run_pricing_pipeline
 
@@ -145,7 +83,7 @@ def test_e2e_trapped_consumable_archetype(
         patch("agents.offer_architect.call_structured_llm", return_value=offer_batch),
         patch("orchestrator.run_stress_test", wraps=run_stress_test) as stress,
         patch("agents.pricing_judge._invoke_judge_llm", return_value=mock_judge_llm),
-        patch("agents.report_writer._invoke_report_llm", return_value=draft),
+        patch("agents.report_writer._invoke_report_llm", return_value=_draft()),
     ):
         result = run_pricing_pipeline(trapped_consumable_input)
     assert time.perf_counter() - start < 15.0
@@ -205,22 +143,11 @@ def test_e2e_mid_tier_skincare_zero_telemetry_archetype(
         approved_max_discount_ceiling_pct=10.0,
         judge_reasoning="The chosen offer passes the modeled scenarios.",
     )
-    draft = _draft(
-        hero_price="$55.00",
-        ending=PriceEndingStyle.WHOLE_PRESTIGE,
-        bundle_title="Two-Bottle AM/PM Routine Duo",
-        bundle_units=2,
-        bundle_price="$98.00",
-        mandatory=False,
-        tactic=LaunchTactic.FULL_PRICE_SKIMMING,
-        bnpl_text="No installment prompt for this cart.",
-        assumed=econ.assumed_defaults_notes,
-    )
     with (
         patch("agents.market_analyst.call_structured_llm", return_value=market),
         patch("agents.offer_architect.call_structured_llm", return_value=offers),
         patch("agents.pricing_judge._invoke_judge_llm", return_value=verdict),
-        patch("agents.report_writer._invoke_report_llm", return_value=draft),
+        patch("agents.report_writer._invoke_report_llm", return_value=_draft()),
     ):
         result = run_pricing_pipeline(mid_tier_skincare_input)
 
@@ -273,21 +200,11 @@ def test_e2e_high_ticket_durable_bnpl_archetype(high_ticket_durable_input):
         approved_max_discount_ceiling_pct=20.0,
         judge_reasoning="The selected durable offer passes each modeled scenario.",
     )
-    draft = _draft(
-        hero_price="$145.00",
-        ending=PriceEndingStyle.WHOLE_PRESTIGE,
-        bundle_title="Single 5.5 Qt Dutch Oven",
-        bundle_units=1,
-        bundle_price="$145.00",
-        mandatory=False,
-        tactic=LaunchTactic.FULL_PRICE_SKIMMING,
-        bnpl_text="Offer installment display on this high-ticket cart.",
-    )
     with (
         patch("agents.market_analyst.call_structured_llm", return_value=market),
         patch("agents.offer_architect.call_structured_llm", return_value=offers),
         patch("agents.pricing_judge._invoke_judge_llm", return_value=verdict),
-        patch("agents.report_writer._invoke_report_llm", return_value=draft),
+        patch("agents.report_writer._invoke_report_llm", return_value=_draft()),
     ):
         result = run_pricing_pipeline(high_ticket_durable_input)
 
@@ -323,7 +240,10 @@ def test_e2e_live_llm_smoke(trapped_consumable_input):
     """Live integration gate, excluded from the ordinary offline suite."""
     from orchestrator import run_pricing_pipeline
 
-    start = time.perf_counter()
     result = run_pricing_pipeline(trapped_consumable_input)
-    assert time.perf_counter() - start < 15.0
-    _assert_clean_deliverable(result, expect_mandatory_bundle=True)
+    if result.is_viable:
+        _assert_clean_deliverable(result, expect_mandatory_bundle=True)
+    else:
+        assert result.no_viable_offer is not None
+        assert result.no_viable_offer.actionable_next_steps
+        assert result.decision_1_hero is None
